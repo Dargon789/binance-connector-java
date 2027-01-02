@@ -11,6 +11,8 @@ import com.binance.connector.client.sub_account.rest.model.CreateAVirtualSubAcco
 import com.binance.connector.client.sub_account.rest.model.CreateAVirtualSubAccountResponse;
 import com.binance.connector.client.sub_account.rest.model.CreateSubAccountApiKeyRequest;
 import com.binance.connector.client.sub_account.rest.model.CreateSubAccountApiKeyResponse;
+import com.binance.connector.client.sub_account.rest.model.CreateSubAccountApiKeyV2Request;
+import com.binance.connector.client.sub_account.rest.model.CreateSubAccountApiKeyV2Response;
 import com.binance.connector.client.sub_account.rest.model.DeleteIpListForASubAccountApiKeyResponse;
 import com.binance.connector.client.sub_account.rest.model.DepositAssetsIntoTheManagedSubAccountRequest;
 import com.binance.connector.client.sub_account.rest.model.DepositAssetsIntoTheManagedSubAccountResponse;
@@ -196,7 +198,7 @@ public class SubAccountRestApi {
      * Position-Risk of Sub-account V2 Weight(IP): 1 Security Type: USER_DATA
      *
      * @param email (required)
-     * @param futuresType 1:USDT-margined Futures，2: Coin-margined Futures (required)
+     * @param futuresType 1: USDT-margined Futures，2: Coin-margined Futures (required)
      * @param recvWindow (optional)
      * @return ApiResponse&lt;GetFuturesPositionRiskOfSubAccountV2Response&gt;
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the
@@ -358,6 +360,34 @@ public class SubAccountRestApi {
     public ApiResponse<CreateSubAccountApiKeyResponse> createSubAccountApiKey(
             CreateSubAccountApiKeyRequest createSubAccountApiKeyRequest) throws ApiException {
         return apiManagementApi.createSubAccountApiKey(createSubAccountApiKeyRequest);
+    }
+
+    /**
+     * Create Sub-account API Key V2 (For Master Account) (USER_DATA) Create a new API Key for a
+     * sub-account. Weight(UID): 3000 Security Type: USER_DATA Notes: - &#x60;status&#x3D;2&#x60;
+     * requires &#x60;ipAddress&#x60; - &#x60;status&#x3D;3&#x60; requires
+     * &#x60;thirdPartyName&#x60; - Asset Sub Account is not supported - The caller must pass the
+     * KYC IP restriction check - &#x60;publicKey&#x60; is rejected if passed in the URL query
+     * string. The example sends it in the request body with &#x60;--data-urlencode&#x60;
+     *
+     * @param createSubAccountApiKeyV2Request (required)
+     * @return ApiResponse&lt;CreateSubAccountApiKeyV2Response&gt;
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the
+     *     response body
+     * @http.response.details
+     *     <table border="1">
+     * <caption>Response Details</caption>
+     * <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+     * <tr><td> 200 </td><td> Create Sub-account API Key V2 </td><td>  -  </td></tr>
+     * </table>
+     *
+     * @see <a
+     *     href="https://developers.binance.com/en/docs/catalog/vip-and-institutional-sub-account/api/rest-api/api-management#create-sub-account-api-key-v2">Create
+     *     Sub-account API Key V2 (For Master Account) (USER_DATA) Documentation</a>
+     */
+    public ApiResponse<CreateSubAccountApiKeyV2Response> createSubAccountApiKeyV2(
+            CreateSubAccountApiKeyV2Request createSubAccountApiKeyV2Request) throws ApiException {
+        return apiManagementApi.createSubAccountApiKeyV2(createSubAccountApiKeyV2Request);
     }
 
     /**
@@ -562,7 +592,7 @@ public class SubAccountRestApi {
      * Detail on Sub-account&#39;s Futures Account Weight(IP): 1 Security Type: USER_DATA
      *
      * @param email (required)
-     * @param futuresType 1:USDT-margined Futures，2: Coin-margined Futures (required)
+     * @param futuresType 1: USDT-margined Futures，2: Coin-margined Futures (required)
      * @param recvWindow (optional)
      * @return ApiResponse&lt;GetDetailOnSubAccountsFuturesAccountV2Response&gt;
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the
@@ -775,7 +805,7 @@ public class SubAccountRestApi {
      * Get Summary of Sub-account&#39;s Futures Account V2 (For Master Account) (USER_DATA) Get
      * Summary of Sub-account&#39;s Futures Account Weight(IP): 10 Security Type: USER_DATA
      *
-     * @param futuresType 1:USDT-margined Futures，2: Coin-margined Futures (required)
+     * @param futuresType 1: USDT-margined Futures，2: Coin-margined Futures (required)
      * @param page (optional)
      * @param limit (optional)
      * @param recvWindow (optional)
@@ -863,7 +893,12 @@ public class SubAccountRestApi {
      * symbol&#39;s total close position quantity exceeds current position quantity, all orders in
      * that batch fail. - Only cross margin mode is supported. - The move position price supports
      * &#x60;MARK_PRICE&#x60; only. - MSA is not supported. - Symbols configured with
-     * &#x60;Reduce-Only&#x60; are not supported.
+     * &#x60;Reduce-Only&#x60; are not supported. - Move Position charges a trading fee. The fee
+     * rate is based on the master account&#39;s VIP level: the source account
+     * (&#x60;fromUserEmail&#x60;) is the taker and pays the taker fee, and the destination account
+     * (&#x60;toUserEmail&#x60;) is the maker and pays the maker fee. - The
+     * &#x60;clientOrderId&#x60; of orders generated by Move Position now starts with
+     * &#x60;otcCHGFE&#x60; (previously &#x60;otc-&#x60;).
      *
      * @param movePositionForSubAccountRequest (required)
      * @return ApiResponse&lt;MovePositionForSubAccountResponse&gt;
@@ -941,7 +976,7 @@ public class SubAccountRestApi {
      * Sub-account Futures Asset Transfer History Weight(IP): 1 Security Type: USER_DATA
      *
      * @param email (required)
-     * @param futuresType 1:USDT-margined Futures，2: Coin-margined Futures (required)
+     * @param futuresType 1: USDT-margined Futures，2: Coin-margined Futures (required)
      * @param startTime Cannot be earlier than 1 month ago (optional)
      * @param endTime (optional)
      * @param page (optional)
@@ -1471,9 +1506,7 @@ public class SubAccountRestApi {
      * managed sub account transfer log. This endpoint is available for investor of Managed
      * Sub-Account. A Managed Sub-Account is an account type for investors who value flexibility in
      * asset allocation and account application, while delegating trades to a professional trading
-     * team. Please refer to
-     * [link](https://www.binance.com/en/support/faq/how-to-get-started-with-managed-sub-account-functions-and-frequently-asked-questions-0594748722704383a7c369046e489459)
-     * Weight(IP): 1 Security Type: USER_DATA
+     * team. Please refer to link Weight(IP): 1 Security Type: USER_DATA
      *
      * @param email (required)
      * @param startTime Start Time (required)
@@ -1518,9 +1551,7 @@ public class SubAccountRestApi {
      * api to query managed sub account transfer log. This endpoint is available for trading team of
      * Managed Sub-Account. A Managed Sub-Account is an account type for investors who value
      * flexibility in asset allocation and account application, while delegating trades to a
-     * professional trading team. Please refer to
-     * [link](https://www.binance.com/en/support/faq/how-to-get-started-with-managed-sub-account-functions-and-frequently-asked-questions-0594748722704383a7c369046e489459)
-     * Weight(UID): 60 Security Type: USER_DATA
+     * professional trading team. Please refer to link Weight(UID): 60 Security Type: USER_DATA
      *
      * @param email (required)
      * @param startTime Start Time (required)

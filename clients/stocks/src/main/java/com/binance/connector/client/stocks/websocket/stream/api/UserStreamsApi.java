@@ -39,7 +39,7 @@ import org.hibernate.validator.messageinterpolation.ParameterMessageInterpolator
 public class UserStreamsApi {
     private static final String USER_AGENT =
             String.format(
-                    "binance-stocks/1.0.0 (Java/%s; %s; %s)",
+                    "binance-stocks/1.1.0 (Java/%s; %s; %s)",
                     SystemUtil.getJavaVersion(), SystemUtil.getOs(), SystemUtil.getArch());
 
     private StreamConnectionInterface connection;
@@ -104,6 +104,11 @@ public class UserStreamsApi {
                 "/<listenKey>@orderReport"
                         .substring(1)
                         .replace(
+                                "<id>",
+                                orderReportStreamRequest.getId() != null
+                                        ? orderReportStreamRequest.getId().toString()
+                                        : "")
+                        .replace(
                                 "<listenKey>",
                                 orderReportStreamRequest.getListenKey() != null
                                         ? orderReportStreamRequest.getListenKey().toString()
@@ -118,6 +123,7 @@ public class UserStreamsApi {
                         .method("SUBSCRIBE")
                         .params(Collections.singleton(methodName))
                         .build();
+
         Map<String, StreamBlockingQueue<String>> queuesMap =
                 connection.subscribe(requestWrapperDTO);
         return queuesMap.get(methodName);

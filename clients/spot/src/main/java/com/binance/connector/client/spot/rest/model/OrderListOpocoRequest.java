@@ -33,9 +33,7 @@ import java.util.Objects;
 import org.hibernate.validator.constraints.*;
 
 /** OrderListOpocoRequest */
-@jakarta.annotation.Generated(
-        value = "org.openapitools.codegen.languages.JavaClientCodegen",
-        comments = "Generator version: 7.22.0")
+@jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen")
 public class OrderListOpocoRequest {
     public static final String SERIALIZED_NAME_SYMBOL = "symbol";
 
@@ -298,6 +296,13 @@ public class OrderListOpocoRequest {
     @jakarta.annotation.Nullable
     private Integer pendingBelowPegOffsetValue;
 
+    public static final String SERIALIZED_NAME_WORKING_QUOTE_NOTIONAL_LIMIT =
+            "workingQuoteNotionalLimit";
+
+    @SerializedName(SERIALIZED_NAME_WORKING_QUOTE_NOTIONAL_LIMIT)
+    @jakarta.annotation.Nullable
+    private Double workingQuoteNotionalLimit;
+
     public static final String SERIALIZED_NAME_RECV_WINDOW = "recvWindow";
 
     @SerializedName(SERIALIZED_NAME_RECV_WINDOW)
@@ -336,7 +341,8 @@ public class OrderListOpocoRequest {
      * Arbitrary unique ID among open order lists. Automatically generated if not sent. A new order
      * list with the same &#x60;listClientOrderId&#x60; is accepted only when the previous one is
      * filled or completely expired. &#x60;listClientOrderId&#x60; is distinct from the
-     * &#x60;workingClientOrderId&#x60; and the &#x60;pendingClientOrderId&#x60;.
+     * &#x60;workingClientOrderId&#x60;, &#x60;pendingAboveClientOrderId&#x60;, and the
+     * &#x60;pendingBelowClientOrderId&#x60;.
      *
      * @return listClientOrderId
      */
@@ -635,7 +641,7 @@ public class OrderListOpocoRequest {
     }
 
     /**
-     * Price level for pegging (max: 100). See [Pegged Orders](/products/spot/faqs/pegged_orders)
+     * Price level for pegging (max: 100). See Pegged Orders
      *
      * @return workingPegOffsetValue
      */
@@ -766,7 +772,7 @@ public class OrderListOpocoRequest {
     }
 
     /**
-     * See [Trailing Stop order FAQ](/products/spot/faqs/trailing-stop-faq)
+     * See Trailing Stop order FAQ
      *
      * @return pendingAboveTrailingDelta
      */
@@ -920,7 +926,7 @@ public class OrderListOpocoRequest {
     }
 
     /**
-     * Price level for pegging (max: 100). See [Pegged Orders](/products/spot/faqs/pegged_orders)
+     * Price level for pegging (max: 100). See Pegged Orders
      *
      * @return pendingAbovePegOffsetValue
      */
@@ -1032,7 +1038,7 @@ public class OrderListOpocoRequest {
     }
 
     /**
-     * See [Trailing Stop order FAQ](/products/spot/faqs/trailing-stop-faq)
+     * See Trailing Stop order FAQ
      *
      * @return pendingBelowTrailingDelta
      */
@@ -1200,6 +1206,28 @@ public class OrderListOpocoRequest {
         this.pendingBelowPegOffsetValue = pendingBelowPegOffsetValue;
     }
 
+    public OrderListOpocoRequest workingQuoteNotionalLimit(
+            @jakarta.annotation.Nullable Double workingQuoteNotionalLimit) {
+        this.workingQuoteNotionalLimit = workingQuoteNotionalLimit;
+        return this;
+    }
+
+    /**
+     * Quote notional limit for the working LIMIT order on the BUY side. See Quote Notional Limit.
+     *
+     * @return workingQuoteNotionalLimit
+     */
+    @jakarta.annotation.Nullable
+    @Valid
+    public Double getWorkingQuoteNotionalLimit() {
+        return workingQuoteNotionalLimit;
+    }
+
+    public void setWorkingQuoteNotionalLimit(
+            @jakarta.annotation.Nullable Double workingQuoteNotionalLimit) {
+        this.workingQuoteNotionalLimit = workingQuoteNotionalLimit;
+    }
+
     public OrderListOpocoRequest recvWindow(@jakarta.annotation.Nullable Double recvWindow) {
         this.recvWindow = recvWindow;
         return this;
@@ -1309,6 +1337,9 @@ public class OrderListOpocoRequest {
                 && Objects.equals(
                         this.pendingBelowPegOffsetValue,
                         orderListOpocoRequest.pendingBelowPegOffsetValue)
+                && Objects.equals(
+                        this.workingQuoteNotionalLimit,
+                        orderListOpocoRequest.workingQuoteNotionalLimit)
                 && Objects.equals(this.recvWindow, orderListOpocoRequest.recvWindow);
     }
 
@@ -1356,6 +1387,7 @@ public class OrderListOpocoRequest {
                 pendingBelowPegPriceType,
                 pendingBelowPegOffsetType,
                 pendingBelowPegOffsetValue,
+                workingQuoteNotionalLimit,
                 recvWindow);
     }
 
@@ -1457,6 +1489,9 @@ public class OrderListOpocoRequest {
                 .append("\n");
         sb.append("		pendingBelowPegOffsetValue: ")
                 .append(toIndentedString(pendingBelowPegOffsetValue))
+                .append("\n");
+        sb.append("		workingQuoteNotionalLimit: ")
+                .append(toIndentedString(workingQuoteNotionalLimit))
                 .append("\n");
         sb.append("		recvWindow: ").append(toIndentedString(recvWindow)).append("\n");
         sb.append("}");
@@ -1694,6 +1729,12 @@ public class OrderListOpocoRequest {
         sb.append("pendingBelowPegOffsetValue=")
                 .append(urlEncode(pendingBelowPegOffsetValueValueAsString))
                 .append("");
+        Object workingQuoteNotionalLimitValue = getWorkingQuoteNotionalLimit();
+        String workingQuoteNotionalLimitValueAsString = "";
+        workingQuoteNotionalLimitValueAsString = workingQuoteNotionalLimitValue.toString();
+        sb.append("workingQuoteNotionalLimit=")
+                .append(urlEncode(workingQuoteNotionalLimitValueAsString))
+                .append("");
         Object recvWindowValue = getRecvWindow();
         String recvWindowValueAsString = "";
         recvWindowValueAsString = recvWindowValue.toString();
@@ -1767,6 +1808,7 @@ public class OrderListOpocoRequest {
         openapiFields.add("pendingBelowPegPriceType");
         openapiFields.add("pendingBelowPegOffsetType");
         openapiFields.add("pendingBelowPegOffsetValue");
+        openapiFields.add("workingQuoteNotionalLimit");
         openapiFields.add("recvWindow");
 
         // a set of required properties/fields (JSON key names)

@@ -51,6 +51,7 @@ import com.binance.connector.client.margin_trading.rest.model.QueryMarginAccount
 import com.binance.connector.client.margin_trading.rest.model.QueryMarginAccountsOcoResponse;
 import com.binance.connector.client.margin_trading.rest.model.QueryMarginAccountsOpenOcoResponse;
 import com.binance.connector.client.margin_trading.rest.model.QueryMarginAccountsOpenOrdersResponse;
+import com.binance.connector.client.margin_trading.rest.model.QueryMarginAccountsOpenOtootocoOrderListsResponse;
 import com.binance.connector.client.margin_trading.rest.model.QueryMarginAccountsOrderResponse;
 import com.binance.connector.client.margin_trading.rest.model.QueryMarginAccountsTradeListResponse;
 import com.binance.connector.client.margin_trading.rest.model.QueryPreventedMatchesResponse;
@@ -80,7 +81,7 @@ public class TradeApi {
 
     private static final String USER_AGENT =
             String.format(
-                    "binance-margin-trading/7.0.3 (Java/%s; %s; %s)",
+                    "binance-margin-trading/8.1.0 (Java/%s; %s; %s)",
                     SystemUtil.getJavaVersion(), SystemUtil.getOs(), SystemUtil.getArch());
     private static final boolean HAS_TIME_UNIT = false;
 
@@ -248,37 +249,31 @@ public class TradeApi {
 
     /**
      * Create Special Key(Low-Latency Trading) (TRADE) **Eligibility** - Binance Margin offers
-     * low-latency trading through a [special
-     * key](https://www.binance.com/en/support/faq/frequently-asked-questions-on-margin-special-api-key-3208663e900d4d2e9fec4140e1832f4e),
-     * available exclusively to users with VIP level 7 or higher. - If you are VIP level 6 or below,
-     * please contact your VIP manager for eligibility criterias. - All new Margin Special Key users
-     * are required to read, understand, and agree to the Margin Special Key Supplemental Product
-     * Terms at the master account level before creating a Margin Special Key. - Once signed at the
-     * master account level, the agreement applies to all sub-accounts. The master account and all
-     * sub-accounts (Cross Margin Classic and Portfolio Margin Pro) are authorized to create a
-     * Margin Special Key and are subject to the LiquidationLoan policy. For more information,
-     * please refer to
-     * [FAQ](https://www.binance.com/en/support/faq/detail/3208663e900d4d2e9fec4140e1832f4e).
-     * **Supported Products:** - Cross Margin - Isolated Margin - Portfolio Margin Pro **Unsupported
-     * Products:** - Portfolio Margin We support several types of API keys: * Ed25519 (recommended)
-     * * HMAC * RSA We recommend to **use Ed25519 API keys** as it should provide the best
-     * performance and security out of all supported key types. We accept PKCS#8 (BEGIN PUBLIC KEY).
-     * For how to generate an RSA key pair to send API requests on Binance. Please refer to the
-     * document below
-     * [FAQ](https://www.binance.com/en/support/faq/how-to-generate-an-rsa-key-pair-to-send-api-requests-on-binance-2b79728f331e43079b27440d9d15c5db)
-     * . **How to use the Margin Special Key** - Use the below &#x60;sapi&#x60; endpoint to create
-     * your margin special API Key. - For accessing the Cross Margin account, do not send the
+     * low-latency trading through a special key, available exclusively to users with VIP level 7 or
+     * higher. - If you are VIP level 6 or below, please contact your VIP manager for eligibility
+     * criterias. - All new Margin Special Key users are required to read, understand, and agree to
+     * the Margin Special Key Supplemental Product Terms at the master account level before creating
+     * a Margin Special Key. - Once signed at the master account level, the agreement applies to all
+     * sub-accounts. The master account and all sub-accounts (Cross Margin Classic and Portfolio
+     * Margin Pro) are authorized to create a Margin Special Key and are subject to the
+     * LiquidationLoan policy. For more information, please refer to FAQ. **Supported Products:** -
+     * Cross Margin - Isolated Margin - Portfolio Margin Pro **Unsupported Products:** - Portfolio
+     * Margin We support several types of API keys: * Ed25519 (recommended) * HMAC * RSA We
+     * recommend to **use Ed25519 API keys** as it should provide the best performance and security
+     * out of all supported key types. We accept PKCS#8 (BEGIN PUBLIC KEY). For how to generate an
+     * RSA key pair to send API requests on Binance. Please refer to the document below FAQ . **How
+     * to use the Margin Special Key** - Use the below &#x60;sapi&#x60; endpoint to create your
+     * margin special API Key. - For accessing the Cross Margin account, do not send the
      * &#x60;symbol&#x60; parameter. - For accessing the Isolated Margin account(s), pass the
      * relevant &#x60;symbol&#x60; parameter in the API Key creation request. - Use the generated
      * API Key (and Secret key, if applicable) to perform margin trading and listenKey generation
-     * via **Spot** REST API (&#x60;https://api.binance.com/api/v3/_*&#x60;) endpoints. Read [REST
-     * API](/products/spot/rest-api#signed-trade-and-user_data-endpoint-security) or [WebSocket
-     * API](/products/spot/web-socket-api#request-security) documentation to learn how to use
-     * different API keys You need to enable Permits “Enable Spot &amp; Margin Trading” option for
-     * the API Key which requests this endpoint. Weight(UID): 1 Security Type: TRADE Response Notes:
-     * - Error Code Description - **UNSUPPORTED_OPERATION** : Portfolio Margin is an unsupported
-     * product, please change the account type to a supported margin product. - **Forbidden**: Cross
-     * Margin Pro accounts require additional agreements, please contact your relationship manager.
+     * via **Spot** REST API (&#x60;https://api.binance.com/api/v3/_*&#x60;) endpoints. Read REST
+     * API or WebSocket API documentation to learn how to use different API keys You need to enable
+     * Permits “Enable Spot &amp; Margin Trading” option for the API Key which requests this
+     * endpoint. Weight(UID): 1 Security Type: TRADE Response Notes: - Error Code Description -
+     * **UNSUPPORTED_OPERATION** : Portfolio Margin is an unsupported product, please change the
+     * account type to a supported margin product. - **Forbidden**: Cross Margin Pro accounts
+     * require additional agreements, please contact your relationship manager.
      *
      * @param createSpecialKeyRequest (required)
      * @return ApiResponse&lt;CreateSpecialKeyResponse&gt;
@@ -725,14 +720,12 @@ public class TradeApi {
      * mode account will be deleted. 2. All pre-execution margin checks (including Open-order-loss
      * calculation) will revert to standard mode. 3. A cooldown period (default: 24 hours) will be
      * enforced, during which the account will not be permitted to create new Margin Special API
-     * Keys. For more information, please refer to
-     * [FAQ](https://www.binance.com/en/support/faq/detail/3208663e900d4d2e9fec4140e1832f4e).
-     * **Preconditions:** The following conditions must be met; otherwise the request will be
-     * rejected: - Account type must be **Cross Margin Classic**. - Account must currently be in
-     * **Special Key Mode**. If not, the request silently succeeds. - Account must **not be in
-     * liquidation**. - Account must **have no liability**. You need to enable \&quot;Permits Enable
-     * Spot &amp; Margin Trading\&quot; option for the API Key which requests this endpoint.
-     * Weight(UID): 10 Security Type: TRADE
+     * Keys. For more information, please refer to FAQ. **Preconditions:** The following conditions
+     * must be met; otherwise the request will be rejected: - Account type must be **Cross Margin
+     * Classic**. - Account must currently be in **Special Key Mode**. If not, the request silently
+     * succeeds. - Account must **not be in liquidation**. - Account must **have no liability**. You
+     * need to enable \&quot;Permits Enable Spot &amp; Margin Trading\&quot; option for the API Key
+     * which requests this endpoint. Weight(UID): 10 Security Type: TRADE
      *
      * @param exitSpecialKeyModeRequest (optional)
      * @return ApiResponse&lt;Object&gt;
@@ -1424,7 +1417,7 @@ public class TradeApi {
      * Build call for marginAccountCancelAllOpenOrdersOnASymbol
      *
      * @param symbol (required)
-     * @param isIsolated (optional, default to FALSE)
+     * @param isIsolated (optional)
      * @param recvWindow (optional)
      * @return Call to execute
      * @throws ApiException If fail to serialize the request body object
@@ -1551,7 +1544,7 @@ public class TradeApi {
      * Security Type: TRADE
      *
      * @param symbol (required)
-     * @param isIsolated (optional, default to FALSE)
+     * @param isIsolated (optional)
      * @param recvWindow (optional)
      * @return ApiResponse&lt;MarginAccountCancelAllOpenOrdersOnASymbolResponse&gt;
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the
@@ -1583,7 +1576,7 @@ public class TradeApi {
      * Build call for marginAccountCancelOco
      *
      * @param symbol (required)
-     * @param isIsolated (optional, default to FALSE)
+     * @param isIsolated (optional)
      * @param orderListId (optional)
      * @param listClientOrderId (optional)
      * @param newClientOrderId (optional)
@@ -1750,7 +1743,7 @@ public class TradeApi {
      * entire OCO
      *
      * @param symbol (required)
-     * @param isIsolated (optional, default to FALSE)
+     * @param isIsolated (optional)
      * @param orderListId (optional)
      * @param listClientOrderId (optional)
      * @param newClientOrderId (optional)
@@ -1794,7 +1787,7 @@ public class TradeApi {
      * Build call for marginAccountCancelOrder
      *
      * @param symbol (required)
-     * @param isIsolated (optional, default to FALSE)
+     * @param isIsolated (optional)
      * @param orderId (optional)
      * @param origClientOrderId (optional)
      * @param newClientOrderId (optional)
@@ -1959,7 +1952,7 @@ public class TradeApi {
      * Security Type: TRADE Notes: - Either orderId or origClientOrderId must be sent.
      *
      * @param symbol (required)
-     * @param isIsolated (optional, default to FALSE)
+     * @param isIsolated (optional)
      * @param orderId (optional)
      * @param origClientOrderId (optional)
      * @param newClientOrderId (optional)
@@ -3035,16 +3028,14 @@ public class TradeApi {
      * behavior of the working order is the same as the OTO. - OTOCO has 2 pending orders (pending
      * above and pending below), forming an OCO pair. The pending orders are only placed on the
      * order book when the working order gets **fully filled**. - The rules of the pending above and
-     * pending below follow the same rules as the [Order List
-     * OCO](https://developers.binance.com/en/docs/catalog/core-trading-margin-trading/api/rest-api/trade#margin-account-new-oco).
-     * - OTOCOs add **3 orders** against the unfilled order count,
-     * &#x60;EXCHANGE_MAX_NUM_ORDERS&#x60; filter, and &#x60;MAX_NUM_ORDERS&#x60; filter. Weight:
-     * 6(UID) or 1500(UID) when sideEffectType is MARGIN_BUY or AUTO_BORROW_REPAY Security Type:
-     * TRADE Notes: - autoRepayAtCancel is suggested to set as “FALSE” to keep liability unrepaid
-     * under high frequent new order/cancel order execution - Depending on the
-     * &#x60;pendingAboveType&#x60;/&#x60;pendingBelowType&#x60; or &#x60;workingType&#x60;, some
-     * optional parameters will become mandatory: | Type | Additional mandatory parameters |
-     * Additional information | | ------------------------------------ |
+     * pending below follow the same rules as the Order List OCO. - OTOCOs add **3 orders** against
+     * the unfilled order count, &#x60;EXCHANGE_MAX_NUM_ORDERS&#x60; filter, and
+     * &#x60;MAX_NUM_ORDERS&#x60; filter. Weight: 6(UID) or 1500(UID) when sideEffectType is
+     * MARGIN_BUY or AUTO_BORROW_REPAY Security Type: TRADE Notes: - autoRepayAtCancel is suggested
+     * to set as “FALSE” to keep liability unrepaid under high frequent new order/cancel order
+     * execution - Depending on the &#x60;pendingAboveType&#x60;/&#x60;pendingBelowType&#x60; or
+     * &#x60;workingType&#x60;, some optional parameters will become mandatory: | Type | Additional
+     * mandatory parameters | Additional information | | ------------------------------------ |
      * ------------------------------------------------------------ | ---------------------- | |
      * &#x60;workingType&#x60; &#x3D; &#x60;LIMIT&#x60; | &#x60;workingTimeInForce&#x60; | | |
      * &#x60;pendingAboveType&#x60;&#x3D; &#x60;LIMIT_MAKER&#x60; | &#x60;pendingAbovePrice&#x60; |
@@ -3240,7 +3231,7 @@ public class TradeApi {
     /**
      * Build call for queryCurrentMarginOrderCountUsage
      *
-     * @param isIsolated (optional, default to FALSE)
+     * @param isIsolated (optional)
      * @param symbol (optional)
      * @param recvWindow (optional)
      * @return Call to execute
@@ -3365,7 +3356,7 @@ public class TradeApi {
      * Query Current Margin Order Count Usage (TRADE) Displays the user&#39;s current margin order
      * count usage for all intervals. Weight(IP): 20 Security Type: TRADE
      *
-     * @param isIsolated (optional, default to FALSE)
+     * @param isIsolated (optional)
      * @param symbol (optional)
      * @param recvWindow (optional)
      * @return ApiResponse&lt;QueryCurrentMarginOrderCountUsageResponse&gt;
@@ -3713,7 +3704,7 @@ public class TradeApi {
     /**
      * Build call for queryMarginAccountsAllOco
      *
-     * @param isIsolated (optional, default to FALSE)
+     * @param isIsolated (optional)
      * @param symbol (optional)
      * @param fromId (optional)
      * @param startTime (optional)
@@ -3879,7 +3870,7 @@ public class TradeApi {
      * Query Margin Account&#39;s all OCO (USER_DATA) Retrieves all OCO for a specific margin
      * account based on provided optional parameters Weight(IP): 200 Security Type: USER_DATA
      *
-     * @param isIsolated (optional, default to FALSE)
+     * @param isIsolated (optional)
      * @param symbol (optional)
      * @param fromId (optional)
      * @param startTime (optional)
@@ -3921,7 +3912,7 @@ public class TradeApi {
      * Build call for queryMarginAccountsAllOrders
      *
      * @param symbol (required)
-     * @param isIsolated (optional, default to FALSE)
+     * @param isIsolated (optional)
      * @param orderId (optional)
      * @param startTime (optional)
      * @param endTime (optional)
@@ -4090,7 +4081,7 @@ public class TradeApi {
      * this time. - Less than 24 hours between startTime and endTime.
      *
      * @param symbol (required)
-     * @param isIsolated (optional, default to FALSE)
+     * @param isIsolated (optional)
      * @param orderId (optional)
      * @param startTime (optional)
      * @param endTime (optional)
@@ -4130,7 +4121,7 @@ public class TradeApi {
     /**
      * Build call for queryMarginAccountsOco
      *
-     * @param isIsolated (optional, default to FALSE)
+     * @param isIsolated (optional)
      * @param symbol (optional)
      * @param orderListId (optional)
      * @param origClientOrderId (optional)
@@ -4282,7 +4273,7 @@ public class TradeApi {
      * Query Margin Account&#39;s OCO (USER_DATA) Retrieves a specific OCO based on provided
      * optional parameters Weight(IP): 10 Security Type: USER_DATA
      *
-     * @param isIsolated (optional, default to FALSE)
+     * @param isIsolated (optional)
      * @param symbol (optional)
      * @param orderListId (optional)
      * @param origClientOrderId (optional)
@@ -4319,7 +4310,7 @@ public class TradeApi {
     /**
      * Build call for queryMarginAccountsOpenOco
      *
-     * @param isIsolated (optional, default to FALSE)
+     * @param isIsolated (optional)
      * @param symbol (optional)
      * @param recvWindow (optional)
      * @return Call to execute
@@ -4444,7 +4435,7 @@ public class TradeApi {
      * Query Margin Account&#39;s Open OCO (USER_DATA) Query Margin Account&#39;s Open OCO
      * Weight(IP): 10 Security Type: USER_DATA
      *
-     * @param isIsolated (optional, default to FALSE)
+     * @param isIsolated (optional)
      * @param symbol (optional)
      * @param recvWindow (optional)
      * @return ApiResponse&lt;QueryMarginAccountsOpenOcoResponse&gt;
@@ -4475,7 +4466,7 @@ public class TradeApi {
      * Build call for queryMarginAccountsOpenOrders
      *
      * @param symbol isolated margin pair (optional)
-     * @param isIsolated (optional, default to FALSE)
+     * @param isIsolated (optional)
      * @param recvWindow (optional)
      * @return Call to execute
      * @throws ApiException If fail to serialize the request body object
@@ -4603,7 +4594,7 @@ public class TradeApi {
      * exchange. - If isIsolated &#x3D;\&quot;TRUE\&quot;, symbol must be sent.
      *
      * @param symbol isolated margin pair (optional)
-     * @param isIsolated (optional, default to FALSE)
+     * @param isIsolated (optional)
      * @param recvWindow (optional)
      * @return ApiResponse&lt;QueryMarginAccountsOpenOrdersResponse&gt;
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the
@@ -4630,10 +4621,163 @@ public class TradeApi {
     }
 
     /**
+     * Build call for queryMarginAccountsOpenOtootocoOrderLists
+     *
+     * @param symbol (optional)
+     * @param recvWindow (optional)
+     * @return Call to execute
+     * @throws ApiException If fail to serialize the request body object
+     * @http.response.details
+     *     <table border="1">
+     * <caption>Response Details</caption>
+     * <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+     * <tr><td> 200 </td><td> Margin Account&#39;s Open OTO/OTOCO Order Lists </td><td>  -  </td></tr>
+     * </table>
+     *
+     * @see <a
+     *     href="https://developers.binance.com/en/docs/catalog/core-trading-margin-trading/api/rest-api/trade#query-margin-accounts-open-otootoco-order-lists">Query
+     *     Margin Account&#39;s Open OTO/OTOCO Order Lists (USER_DATA) Documentation</a>
+     */
+    private okhttp3.Call queryMarginAccountsOpenOtootocoOrderListsCall(
+            String symbol, Long recvWindow) throws ApiException {
+        String basePath = null;
+        // Operation Servers
+        String[] localBasePaths = new String[] {};
+
+        // Determine Base Path to Use
+        if (localCustomBaseUrl != null) {
+            basePath = localCustomBaseUrl;
+        } else if (localBasePaths.length > 0) {
+            basePath = localBasePaths[localHostIndex];
+        } else {
+            basePath = null;
+        }
+
+        Object localVarPostBody = null;
+
+        // create path and map variables
+        String localVarPath = "/sapi/v1/margin/oto/openOrderList";
+
+        List<Pair> localVarQueryParams = new ArrayList<Pair>();
+        List<Pair> localVarCollectionQueryParams = new ArrayList<Pair>();
+        Map<String, String> localVarHeaderParams = new HashMap<String, String>();
+        Map<String, String> localVarCookieParams = new HashMap<String, String>();
+        Map<String, Object> localVarFormParams = new HashMap<String, Object>();
+
+        if (symbol != null) {
+            localVarQueryParams.addAll(localVarApiClient.parameterToPair("symbol", symbol));
+        }
+
+        if (recvWindow != null) {
+            localVarQueryParams.addAll(localVarApiClient.parameterToPair("recvWindow", recvWindow));
+        }
+
+        final String[] localVarAccepts = {"application/json"};
+        final String localVarAccept = localVarApiClient.selectHeaderAccept(localVarAccepts);
+        if (localVarAccept != null) {
+            localVarHeaderParams.put("Accept", localVarAccept);
+        }
+
+        final String[] localVarContentTypes = {"application/x-www-form-urlencoded"};
+        final String localVarContentType =
+                localVarApiClient.selectHeaderContentType(localVarContentTypes);
+        if (!localVarFormParams.isEmpty() && localVarContentType != null) {
+            localVarHeaderParams.put("Content-Type", localVarContentType);
+        }
+        Set<String> localVarAuthNames = new HashSet<>();
+        localVarAuthNames.add("binanceSignature");
+        if (HAS_TIME_UNIT) {
+            localVarAuthNames.add("timeUnit");
+        }
+        return localVarApiClient.buildCall(
+                basePath,
+                localVarPath,
+                "GET",
+                localVarQueryParams,
+                localVarCollectionQueryParams,
+                localVarPostBody,
+                localVarHeaderParams,
+                localVarCookieParams,
+                localVarFormParams,
+                localVarAuthNames);
+    }
+
+    @SuppressWarnings("rawtypes")
+    private okhttp3.Call queryMarginAccountsOpenOtootocoOrderListsValidateBeforeCall(
+            String symbol, Long recvWindow) throws ApiException {
+        try {
+            Validator validator =
+                    Validation.byDefaultProvider()
+                            .configure()
+                            .messageInterpolator(new ParameterMessageInterpolator())
+                            .buildValidatorFactory()
+                            .getValidator();
+            ExecutableValidator executableValidator = validator.forExecutables();
+
+            Object[] parameterValues = {symbol, recvWindow};
+            Method method =
+                    this.getClass()
+                            .getMethod(
+                                    "queryMarginAccountsOpenOtootocoOrderLists",
+                                    String.class,
+                                    Long.class);
+            Set<ConstraintViolation<TradeApi>> violations =
+                    executableValidator.validateParameters(this, method, parameterValues);
+
+            if (violations.size() == 0) {
+                return queryMarginAccountsOpenOtootocoOrderListsCall(symbol, recvWindow);
+            } else {
+                throw new ConstraintViolationException((Set) violations);
+            }
+        } catch (NoSuchMethodException e) {
+            e.printStackTrace();
+            throw new ApiException(e.getMessage());
+        } catch (SecurityException e) {
+            e.printStackTrace();
+            throw new ApiException(e.getMessage());
+        }
+    }
+
+    /**
+     * Query Margin Account&#39;s Open OTO/OTOCO Order Lists (USER_DATA) Retrieves all open OTO /
+     * OTOCO order lists of the margin account. Notes: - The returned list contains order lists
+     * whose &#x60;listOrderStatus&#x60; is &#x60;EXECUTING&#x60;, i.e. at least one order of the
+     * list is still open (&#x60;NEW&#x60; / &#x60;PARTIALLY_FILLED&#x60;). - For OTO, the
+     * &#x60;orders&#x60; array contains 2 orders: the working order and the pending order. - For
+     * OTOCO, the &#x60;orders&#x60; array contains 3 orders: the working order and the two pending
+     * orders (pending above / pending below). Weight(UID): 10 Security Type: USER_DATA
+     *
+     * @param symbol (optional)
+     * @param recvWindow (optional)
+     * @return ApiResponse&lt;QueryMarginAccountsOpenOtootocoOrderListsResponse&gt;
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the
+     *     response body
+     * @http.response.details
+     *     <table border="1">
+     * <caption>Response Details</caption>
+     * <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+     * <tr><td> 200 </td><td> Margin Account&#39;s Open OTO/OTOCO Order Lists </td><td>  -  </td></tr>
+     * </table>
+     *
+     * @see <a
+     *     href="https://developers.binance.com/en/docs/catalog/core-trading-margin-trading/api/rest-api/trade#query-margin-accounts-open-otootoco-order-lists">Query
+     *     Margin Account&#39;s Open OTO/OTOCO Order Lists (USER_DATA) Documentation</a>
+     */
+    public ApiResponse<QueryMarginAccountsOpenOtootocoOrderListsResponse>
+            queryMarginAccountsOpenOtootocoOrderLists(String symbol, @Max(60000L) Long recvWindow)
+                    throws ApiException {
+        okhttp3.Call localVarCall =
+                queryMarginAccountsOpenOtootocoOrderListsValidateBeforeCall(symbol, recvWindow);
+        java.lang.reflect.Type localVarReturnType =
+                new TypeToken<QueryMarginAccountsOpenOtootocoOrderListsResponse>() {}.getType();
+        return localVarApiClient.execute(localVarCall, localVarReturnType);
+    }
+
+    /**
      * Build call for queryMarginAccountsOrder
      *
      * @param symbol (required)
-     * @param isIsolated (optional, default to FALSE)
+     * @param isIsolated (optional)
      * @param orderId (optional)
      * @param origClientOrderId (optional)
      * @param recvWindow (optional)
@@ -4784,7 +4928,7 @@ public class TradeApi {
      * at this time.
      *
      * @param symbol (required)
-     * @param isIsolated (optional, default to FALSE)
+     * @param isIsolated (optional)
      * @param orderId (optional)
      * @param origClientOrderId (optional)
      * @param recvWindow (optional)
@@ -4821,7 +4965,7 @@ public class TradeApi {
      * Build call for queryMarginAccountsTradeList
      *
      * @param symbol (required)
-     * @param isIsolated (optional, default to FALSE)
+     * @param isIsolated (optional)
      * @param orderId (optional)
      * @param startTime (optional)
      * @param endTime (optional)
@@ -4997,7 +5141,7 @@ public class TradeApi {
      * hours between startTime and endTime.
      *
      * @param symbol (required)
-     * @param isIsolated (optional, default to FALSE)
+     * @param isIsolated (optional)
      * @param orderId (optional)
      * @param startTime (optional)
      * @param endTime (optional)
@@ -5043,7 +5187,7 @@ public class TradeApi {
      * @param preventedMatchId (optional)
      * @param orderId (optional)
      * @param fromPreventedMatchId (optional)
-     * @param isIsolated (optional, default to FALSE)
+     * @param isIsolated (optional)
      * @param recvWindow (optional)
      * @return Call to execute
      * @throws ApiException If fail to serialize the request body object
@@ -5216,7 +5360,7 @@ public class TradeApi {
      * @param preventedMatchId (optional)
      * @param orderId (optional)
      * @param fromPreventedMatchId (optional)
-     * @param isIsolated (optional, default to FALSE)
+     * @param isIsolated (optional)
      * @param recvWindow (optional)
      * @return ApiResponse&lt;QueryPreventedMatchesResponse&gt;
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the

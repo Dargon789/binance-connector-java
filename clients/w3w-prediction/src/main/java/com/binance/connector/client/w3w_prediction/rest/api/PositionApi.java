@@ -46,7 +46,7 @@ public class PositionApi {
 
     private static final String USER_AGENT =
             String.format(
-                    "binance-w3w-prediction/2.1.1 (Java/%s; %s; %s)",
+                    "binance-w3w-prediction/2.2.0 (Java/%s; %s; %s)",
                     SystemUtil.getJavaVersion(), SystemUtil.getOs(), SystemUtil.getArch());
     private static final boolean HAS_TIME_UNIT = false;
 
@@ -207,7 +207,7 @@ public class PositionApi {
 
     /**
      * Get Position by Token (PREDICTION_TRADE) Get the authenticated user&#39;s position detail for
-     * a specific prediction token. Weight(IP): 200 Security Type: PREDICTION_TRADE
+     * a specific prediction token. Weight(IP): 1 Security Type: PREDICTION_TRADE
      *
      * @param walletAddress User&#39;s prediction wallet address (required)
      * @param tokenId Prediction outcome token ID (required)
@@ -398,7 +398,7 @@ public class PositionApi {
     /**
      * Query PnL (PREDICTION_TRADE) Query profit and loss records for the authenticated user&#39;s
      * prediction positions. When &#x60;tokenId&#x60; is provided, returns a single record in
-     * &#x60;pnl&#x60;; otherwise returns a list in &#x60;pnlList&#x60;. Weight(IP): 200 Security
+     * &#x60;pnl&#x60;; otherwise returns a list in &#x60;pnlList&#x60;. Weight(IP): 1 Security
      * Type: PREDICTION_TRADE
      *
      * @param walletAddress User&#39;s prediction wallet address (required)
@@ -578,7 +578,7 @@ public class PositionApi {
 
     /**
      * Query Positions (PREDICTION_TRADE) Get the authenticated user&#39;s prediction token
-     * positions with portfolio summary and tab-based filtering. Weight(IP): 200 Security Type:
+     * positions with portfolio summary and tab-based filtering. Weight(IP): 1 Security Type:
      * PREDICTION_TRADE
      *
      * @param walletAddress User&#39;s prediction wallet address (required)
@@ -740,7 +740,7 @@ public class PositionApi {
 
     /**
      * Query Positions by Filter (PREDICTION_TRADE) Get prediction positions filtered by wallet
-     * address and/or market topic ID. Both parameters are optional. Weight(IP): 200 Security Type:
+     * address and/or market topic ID. Both parameters are optional. Weight(IP): 1 Security Type:
      * PREDICTION_TRADE
      *
      * @param walletAddress User&#39;s prediction wallet address (optional)
@@ -955,8 +955,13 @@ public class PositionApi {
 
     /**
      * Query Settled Position History (PREDICTION_TRADE) Get the authenticated user&#39;s settled
-     * (resolved) prediction position history with optional filters. Weight(IP): 200 Security Type:
-     * PREDICTION_TRADE
+     * (resolved) prediction position history with optional filters. Weight(IP): 1 Security Type:
+     * PREDICTION_TRADE Response Notes: - There is no separate cancelled, invalid or refunded
+     * status. A resolved market pays each outcome by its payout ratio, which can be fractional, for
+     * example &#x60;0.5&#x60; for each of two outcomes. This is not a refund of the purchase cost.
+     * Use &#x60;finalOutcome&#x60;, &#x60;isWinner&#x60;, &#x60;claimAmount&#x60; and
+     * &#x60;redeemStatus&#x60; together with your own claim records, and Get Market Detail for
+     * &#x60;outcomes[].winner&#x60;.
      *
      * @param walletAddress User&#39;s prediction wallet address (required)
      * @param l1Category Filter by level-1 category (optional)

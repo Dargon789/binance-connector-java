@@ -29,6 +29,7 @@ import com.binance.connector.client.stocks.rest.model.OrderType;
 import com.binance.connector.client.stocks.rest.model.PlaceEquityOrderResponse;
 import com.binance.connector.client.stocks.rest.model.Side;
 import com.binance.connector.client.stocks.rest.model.TimeInForce;
+import com.binance.connector.client.stocks.rest.model.TokenizedAssetSettleWalletType;
 import com.binance.connector.client.stocks.rest.model.TradingSession;
 import com.binance.connector.client.stocks.rest.model.WalletType;
 import com.google.gson.reflect.TypeToken;
@@ -53,7 +54,7 @@ public class TradeApi {
 
     private static final String USER_AGENT =
             String.format(
-                    "binance-stocks/1.0.0 (Java/%s; %s; %s)",
+                    "binance-stocks/1.1.0 (Java/%s; %s; %s)",
                     SystemUtil.getJavaVersion(), SystemUtil.getOs(), SystemUtil.getArch());
     private static final boolean HAS_TIME_UNIT = false;
 
@@ -1130,8 +1131,13 @@ public class TradeApi {
     /**
      * Build call for placeEquityOrder
      *
-     * @param symbol US stock ticker, e.g. &#x60;AAPL&#x60;, &#x60;TSLA&#x60;. Must be a symbol with
-     *     tokenization enabled — check via &#x60;/market/tokenized-assets&#x60;. (required)
+     * @param symbol US stock ticker, e.g. &#x60;AAPL&#x60;, &#x60;TSLA&#x60;. Must be a tradable
+     *     US-equity symbol — verify via &#x60;/sapi/v1/equity/market/exchangeInfo&#x60;.
+     *     Tokenization enablement (verifiable via
+     *     &#x60;/sapi/v1/equity/market/tokenized-assets&#x60;) is *not* required; non-tokenized
+     *     symbols are accepted and settle as traditional underlying-equity trades. The
+     *     &#x60;tokenize&#x60; parameter only takes effect on tokenization-enabled symbols and is
+     *     silently ignored otherwise. (required)
      * @param side &#x60;BUY&#x60; / &#x60;SELL&#x60;. (required)
      * @param orderType &#x60;MARKET&#x60; / &#x60;LIMIT&#x60;. (required)
      * @param quoteAsset Quote asset. Defaults to &#x60;USDC&#x60;; must be within the server&#39;s
@@ -1152,8 +1158,16 @@ public class TradeApi {
      * @param clientOrderId Client-supplied order id. Format &#x60;^[a-zA-Z0-9-_]{32,36}$&#x60;.
      *     Auto-generated when omitted. (optional)
      * @param tokenize Whether to tokenize the purchased stock asset upon settlement. Default
-     *     &#x60;true&#x60;. Set to &#x60;false&#x60; to receive the underlying equity directly
-     *     instead of a tokenized asset. (optional)
+     *     &#x60;true&#x60;. Only takes effect when the symbol is tokenization-enabled (check via
+     *     &#x60;/market/tokenized-assets&#x60;); silently ignored for non-tokenized symbols, which
+     *     always settle as traditional underlying-equity trades. (optional)
+     * @param tokenizedAssetSettleWalletType Wallet that receives the tokenized asset minted after
+     *     the order fills. &#x60;MAIN&#x60; &#x3D; Spot wallet, &#x60;CARD&#x60; &#x3D; Funding
+     *     wallet. Default &#x60;CARD&#x60;. Only applies when &#x60;side&#x60; &#x3D;
+     *     &#x60;BUY&#x60; and &#x60;tokenize&#x60; &#x3D; &#x60;true&#x60;; ignored for
+     *     &#x60;SELL&#x60; or &#x60;tokenize&#x60; &#x3D; &#x60;false&#x60;. If &#x60;MAIN&#x60; is
+     *     sent while Spot wallet settlement is not enabled, the request is rejected as an illegal
+     *     parameter. (optional, default to CARD)
      * @param recvWindow The value cannot be greater than &#x60;60000&#x60;. (optional)
      * @return Call to execute
      * @throws ApiException If fail to serialize the request body object
@@ -1181,6 +1195,7 @@ public class TradeApi {
             WalletType walletType,
             String clientOrderId,
             Boolean tokenize,
+            TokenizedAssetSettleWalletType tokenizedAssetSettleWalletType,
             Long recvWindow)
             throws ApiException {
         String basePath = null;
@@ -1258,6 +1273,12 @@ public class TradeApi {
             localVarQueryParams.addAll(localVarApiClient.parameterToPair("tokenize", tokenize));
         }
 
+        if (tokenizedAssetSettleWalletType != null) {
+            localVarQueryParams.addAll(
+                    localVarApiClient.parameterToPair(
+                            "tokenizedAssetSettleWalletType", tokenizedAssetSettleWalletType));
+        }
+
         if (recvWindow != null) {
             localVarQueryParams.addAll(localVarApiClient.parameterToPair("recvWindow", recvWindow));
         }
@@ -1306,6 +1327,7 @@ public class TradeApi {
             WalletType walletType,
             String clientOrderId,
             Boolean tokenize,
+            TokenizedAssetSettleWalletType tokenizedAssetSettleWalletType,
             Long recvWindow)
             throws ApiException {
         try {
@@ -1330,6 +1352,7 @@ public class TradeApi {
                 walletType,
                 clientOrderId,
                 tokenize,
+                tokenizedAssetSettleWalletType,
                 recvWindow
             };
             Method method =
@@ -1348,6 +1371,7 @@ public class TradeApi {
                                     WalletType.class,
                                     String.class,
                                     Boolean.class,
+                                    TokenizedAssetSettleWalletType.class,
                                     Long.class);
             Set<ConstraintViolation<TradeApi>> violations =
                     executableValidator.validateParameters(this, method, parameterValues);
@@ -1366,6 +1390,7 @@ public class TradeApi {
                         walletType,
                         clientOrderId,
                         tokenize,
+                        tokenizedAssetSettleWalletType,
                         recvWindow);
             } else {
                 throw new ConstraintViolationException((Set) violations);
@@ -1396,8 +1421,13 @@ public class TradeApi {
      * paired with &#x60;tradingSession &#x3D; EXTENDED&#x60; or &#x60;24H&#x60;. Rate limit: 200
      * requests / min (UID). Weight: 1 Security Type: TRADE
      *
-     * @param symbol US stock ticker, e.g. &#x60;AAPL&#x60;, &#x60;TSLA&#x60;. Must be a symbol with
-     *     tokenization enabled — check via &#x60;/market/tokenized-assets&#x60;. (required)
+     * @param symbol US stock ticker, e.g. &#x60;AAPL&#x60;, &#x60;TSLA&#x60;. Must be a tradable
+     *     US-equity symbol — verify via &#x60;/sapi/v1/equity/market/exchangeInfo&#x60;.
+     *     Tokenization enablement (verifiable via
+     *     &#x60;/sapi/v1/equity/market/tokenized-assets&#x60;) is *not* required; non-tokenized
+     *     symbols are accepted and settle as traditional underlying-equity trades. The
+     *     &#x60;tokenize&#x60; parameter only takes effect on tokenization-enabled symbols and is
+     *     silently ignored otherwise. (required)
      * @param side &#x60;BUY&#x60; / &#x60;SELL&#x60;. (required)
      * @param orderType &#x60;MARKET&#x60; / &#x60;LIMIT&#x60;. (required)
      * @param quoteAsset Quote asset. Defaults to &#x60;USDC&#x60;; must be within the server&#39;s
@@ -1418,8 +1448,16 @@ public class TradeApi {
      * @param clientOrderId Client-supplied order id. Format &#x60;^[a-zA-Z0-9-_]{32,36}$&#x60;.
      *     Auto-generated when omitted. (optional)
      * @param tokenize Whether to tokenize the purchased stock asset upon settlement. Default
-     *     &#x60;true&#x60;. Set to &#x60;false&#x60; to receive the underlying equity directly
-     *     instead of a tokenized asset. (optional)
+     *     &#x60;true&#x60;. Only takes effect when the symbol is tokenization-enabled (check via
+     *     &#x60;/market/tokenized-assets&#x60;); silently ignored for non-tokenized symbols, which
+     *     always settle as traditional underlying-equity trades. (optional)
+     * @param tokenizedAssetSettleWalletType Wallet that receives the tokenized asset minted after
+     *     the order fills. &#x60;MAIN&#x60; &#x3D; Spot wallet, &#x60;CARD&#x60; &#x3D; Funding
+     *     wallet. Default &#x60;CARD&#x60;. Only applies when &#x60;side&#x60; &#x3D;
+     *     &#x60;BUY&#x60; and &#x60;tokenize&#x60; &#x3D; &#x60;true&#x60;; ignored for
+     *     &#x60;SELL&#x60; or &#x60;tokenize&#x60; &#x3D; &#x60;false&#x60;. If &#x60;MAIN&#x60; is
+     *     sent while Spot wallet settlement is not enabled, the request is rejected as an illegal
+     *     parameter. (optional, default to CARD)
      * @param recvWindow The value cannot be greater than &#x60;60000&#x60;. (optional)
      * @return ApiResponse&lt;PlaceEquityOrderResponse&gt;
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the
@@ -1448,6 +1486,7 @@ public class TradeApi {
             WalletType walletType,
             String clientOrderId,
             Boolean tokenize,
+            TokenizedAssetSettleWalletType tokenizedAssetSettleWalletType,
             Long recvWindow)
             throws ApiException {
         okhttp3.Call localVarCall =
@@ -1464,6 +1503,7 @@ public class TradeApi {
                         walletType,
                         clientOrderId,
                         tokenize,
+                        tokenizedAssetSettleWalletType,
                         recvWindow);
         java.lang.reflect.Type localVarReturnType =
                 new TypeToken<PlaceEquityOrderResponse>() {}.getType();

@@ -32,9 +32,7 @@ import java.util.Objects;
 import org.hibernate.validator.constraints.*;
 
 /** AccountTradeListResponseInner */
-@jakarta.annotation.Generated(
-        value = "org.openapitools.codegen.languages.JavaClientCodegen",
-        comments = "Generator version: 7.22.0")
+@jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen")
 public class AccountTradeListResponseInner {
     public static final String SERIALIZED_NAME_SYMBOL = "symbol";
 
@@ -319,7 +317,8 @@ public class AccountTradeListResponseInner {
     }
 
     /**
-     * Base asset quantity.
+     * Base asset quantity. Populated for COIN-M symbols; returns \&quot;0\&quot; for USDⓈ-M
+     * symbols.
      *
      * @return baseQty
      */
@@ -338,7 +337,8 @@ public class AccountTradeListResponseInner {
     }
 
     /**
-     * Quote asset quantity.
+     * Quote asset quantity. Populated for USDⓈ-M symbols; returns \&quot;0\&quot; for COIN-M
+     * symbols.
      *
      * @return quoteQty
      */

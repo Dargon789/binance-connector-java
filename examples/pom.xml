@@ -18,6 +18,7 @@
         <module>algo</module>
         <module>alpha</module>
         <module>c2c</module>
+        <module>cms</module>
         <module>convert</module>
         <module>copy-trading</module>
         <module>crypto-loan</module>
@@ -31,13 +32,13 @@
         <module>gift-card</module>
         <module>margin-trading</module>
         <module>mining</module>
-        <module>nft</module>
         <module>pay</module>
         <module>rebate</module>
         <module>simple-earn</module>
         <module>spot</module>
         <module>staking</module>
         <module>stocks</module>
+        <module>stock-options</module>
         <module>sub-account</module>
         <module>vip-loan</module>
         <module>w3w-prediction</module>

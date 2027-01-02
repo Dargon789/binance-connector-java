@@ -35,9 +35,7 @@ import java.util.stream.Collectors;
 import org.hibernate.validator.constraints.*;
 
 /** SessionStatusResponseResult */
-@jakarta.annotation.Generated(
-        value = "org.openapitools.codegen.languages.JavaClientCodegen",
-        comments = "Generator version: 7.22.0")
+@jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen")
 public class SessionStatusResponseResult extends BaseDTO {
     public static final String SERIALIZED_NAME_API_KEY = "apiKey";
 
@@ -83,7 +81,7 @@ public class SessionStatusResponseResult extends BaseDTO {
     }
 
     /**
-     * Get apiKey
+     * &#x60;null&#x60; if the connection is not authenticated.
      *
      * @return apiKey
      */
@@ -103,7 +101,7 @@ public class SessionStatusResponseResult extends BaseDTO {
     }
 
     /**
-     * Get authorizedSince
+     * &#x60;null&#x60; if the connection is not authenticated.
      *
      * @return authorizedSince
      */

@@ -39,9 +39,7 @@ import java.util.stream.Collectors;
 import org.hibernate.validator.constraints.*;
 
 /** OrderPlaceResponseResult */
-@jakarta.annotation.Generated(
-        value = "org.openapitools.codegen.languages.JavaClientCodegen",
-        comments = "Generator version: 7.22.0")
+@jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen")
 public class OrderPlaceResponseResult extends BaseDTO {
     public static final String SERIALIZED_NAME_SYMBOL = "symbol";
 
@@ -282,7 +280,7 @@ public class OrderPlaceResponseResult extends BaseDTO {
     }
 
     /**
-     * Get orderListId
+     * always -1 for singular orders
      *
      * @return orderListId
      */
@@ -851,7 +849,9 @@ public class OrderPlaceResponseResult extends BaseDTO {
     }
 
     /**
-     * Get fills
+     * FULL response is identical to RESULT response, with the same optional fields based on the
+     * order type and parameters. FULL response additionally includes the list of trades which
+     * immediately filled the order.
      *
      * @return fills
      */

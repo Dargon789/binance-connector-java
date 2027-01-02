@@ -39,6 +39,7 @@ Before using the connectors, ensure you have:
 - [binance-spot](clients/spot) - Spot Trading connector
 - [binance-staking](clients/staking) - Staking connector
 - [binance-stocks](clients/stocks) - Stocks connector
+- [binance-stock-options](clients/stock-options) - Stock Options connector
 - [binance-sub-account](clients/sub-account) - Sub Account connector
 - [binance-vip-loan](clients/vip-loan) - VIP Loan connector
 - [binance-w3w-prediction](clients/w3w-prediction) - W3W Prediction
@@ -56,7 +57,7 @@ Each connector is published as a separate maven dependency. For example:
 <dependency>
   <groupId>io.github.binance</groupId>
   <artifactId>binance-spot</artifactId>
-  <version>11.0.1</version>
+  <version>12.0.0</version>
 </dependency>
 ```
 
@@ -215,6 +216,8 @@ When creating WebSocket API clients (such as SpotWebSocketApi), you can follow:
 
 **C2c**: [Rest API](clients/c2c/example_rest.md)
 
+**CMS**: [WebSocket Streams](clients/cms/example_websocket_stream.md)
+
 **Convert**: [Rest API](clients/convert/example_rest.md)
 
 **Copy Trading**: [Rest API](clients/copy-trading/example_rest.md)
@@ -255,11 +258,13 @@ When creating WebSocket API clients (such as SpotWebSocketApi), you can follow:
 
 **Stocks**: [Rest API](clients/stocks/example_rest.md) - [WebSocket Streams](clients/stocks/example_websocket_stream.md)
 
+**Stock Optionss**: [Rest API](clients/stock-options/example_rest.md) - [WebSocket Streams](clients/stock-options/example_websocket_stream.md)
+
 **Sub Account**: [Rest API](clients/sub-account/example_rest.md)
 
 **Vip Loan**: [Rest API](clients/vip-loan/example_rest.md)
 
-**W3W Prediction**: [Rest API](clients/w3w-prediction/example_rest.md)
+**W3W Prediction**: [Rest API](clients/w3w-prediction/example_rest.md) - [WebSocket Streams](clients/w3w-prediction/example_websocket_stream.md)
 
 **Wallet**: [Rest API](clients/wallet/example_rest.md)
 

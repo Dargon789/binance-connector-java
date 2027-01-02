@@ -39,9 +39,7 @@ import java.util.stream.Collectors;
 import org.hibernate.validator.constraints.*;
 
 /** KlinesResponse */
-@jakarta.annotation.Generated(
-        value = "org.openapitools.codegen.languages.JavaClientCodegen",
-        comments = "Generator version: 7.22.0")
+@jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen")
 public class KlinesResponse extends BaseDTO {
     public static final String SERIALIZED_NAME_ID = "id";
 
@@ -59,13 +57,13 @@ public class KlinesResponse extends BaseDTO {
 
     @SerializedName(SERIALIZED_NAME_RESULT)
     @jakarta.annotation.Nullable
-    private List<List<KlinesResponseResultInnerInner>> result;
+    private List<KlinesItem> result;
 
     public static final String SERIALIZED_NAME_RATE_LIMITS = "rateLimits";
 
     @SerializedName(SERIALIZED_NAME_RATE_LIMITS)
     @jakarta.annotation.Nullable
-    private List<@Valid AccountCommissionResponseRateLimitsInner> rateLimits;
+    private List<@Valid AvgPriceResponseRateLimitsInner> rateLimits;
 
     public KlinesResponse() {}
 
@@ -107,13 +105,12 @@ public class KlinesResponse extends BaseDTO {
         this.status = status;
     }
 
-    public KlinesResponse result(
-            @jakarta.annotation.Nullable List<List<KlinesResponseResultInnerInner>> result) {
+    public KlinesResponse result(@jakarta.annotation.Nullable List<KlinesItem> result) {
         this.result = result;
         return this;
     }
 
-    public KlinesResponse addResultItem(List<KlinesResponseResultInnerInner> resultItem) {
+    public KlinesResponse addResultItem(KlinesItem resultItem) {
         if (this.result == null) {
             this.result = new ArrayList<>();
         }
@@ -128,24 +125,21 @@ public class KlinesResponse extends BaseDTO {
      */
     @jakarta.annotation.Nullable
     @Valid
-    public List<List<KlinesResponseResultInnerInner>> getResult() {
+    public List<KlinesItem> getResult() {
         return result;
     }
 
-    public void setResult(
-            @jakarta.annotation.Nullable List<List<KlinesResponseResultInnerInner>> result) {
+    public void setResult(@jakarta.annotation.Nullable List<KlinesItem> result) {
         this.result = result;
     }
 
     public KlinesResponse rateLimits(
-            @jakarta.annotation.Nullable
-                    List<@Valid AccountCommissionResponseRateLimitsInner> rateLimits) {
+            @jakarta.annotation.Nullable List<@Valid AvgPriceResponseRateLimitsInner> rateLimits) {
         this.rateLimits = rateLimits;
         return this;
     }
 
-    public KlinesResponse addRateLimitsItem(
-            AccountCommissionResponseRateLimitsInner rateLimitsItem) {
+    public KlinesResponse addRateLimitsItem(AvgPriceResponseRateLimitsInner rateLimitsItem) {
         if (this.rateLimits == null) {
             this.rateLimits = new ArrayList<>();
         }
@@ -160,13 +154,12 @@ public class KlinesResponse extends BaseDTO {
      */
     @jakarta.annotation.Nullable
     @Valid
-    public List<@Valid AccountCommissionResponseRateLimitsInner> getRateLimits() {
+    public List<@Valid AvgPriceResponseRateLimitsInner> getRateLimits() {
         return rateLimits;
     }
 
     public void setRateLimits(
-            @jakarta.annotation.Nullable
-                    List<@Valid AccountCommissionResponseRateLimitsInner> rateLimits) {
+            @jakarta.annotation.Nullable List<@Valid AvgPriceResponseRateLimitsInner> rateLimits) {
         this.rateLimits = rateLimits;
     }
 
@@ -216,12 +209,12 @@ public class KlinesResponse extends BaseDTO {
             String statusValueAsString = statusValue.toString();
             valMap.put("status", statusValueAsString);
         }
-        List<List<KlinesResponseResultInnerInner>> resultValue = getResult();
+        List<KlinesItem> resultValue = getResult();
         if (resultValue != null) {
             String resultValueAsString = JSON.getGson().toJson(resultValue);
             valMap.put("result", resultValueAsString);
         }
-        List<@Valid AccountCommissionResponseRateLimitsInner> rateLimitsValue = getRateLimits();
+        List<@Valid AvgPriceResponseRateLimitsInner> rateLimitsValue = getRateLimits();
         if (rateLimitsValue != null) {
             String rateLimitsValueAsString = JSON.getGson().toJson(rateLimitsValue);
             valMap.put("rateLimits", rateLimitsValueAsString);
@@ -350,8 +343,7 @@ public class KlinesResponse extends BaseDTO {
 
                 // validate the optional field `rateLimits` (array)
                 for (int i = 0; i < jsonArrayrateLimits.size(); i++) {
-                    AccountCommissionResponseRateLimitsInner.validateJsonElement(
-                            jsonArrayrateLimits.get(i));
+                    AvgPriceResponseRateLimitsInner.validateJsonElement(jsonArrayrateLimits.get(i));
                 }
                 ;
             }

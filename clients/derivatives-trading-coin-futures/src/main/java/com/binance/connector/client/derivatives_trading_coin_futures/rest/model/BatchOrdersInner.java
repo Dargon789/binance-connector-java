@@ -34,9 +34,7 @@ import java.util.Objects;
 import org.hibernate.validator.constraints.*;
 
 /** BatchOrdersInner */
-@jakarta.annotation.Generated(
-        value = "org.openapitools.codegen.languages.JavaClientCodegen",
-        comments = "Generator version: 7.22.0")
+@jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen")
 public class BatchOrdersInner {
     public static final String SERIALIZED_NAME_SYMBOL = "symbol";
 
@@ -635,9 +633,9 @@ public class BatchOrdersInner {
     private PriceMatchEnum priceMatch;
 
     /**
-     * &#x60;EXPIRE_TAKER&#x60;:expire taker order when STP triggers/
-     * &#x60;EXPIRE_MAKER&#x60;:expire taker order when STP triggers/ &#x60;EXPIRE_BOTH&#x60;:expire
-     * both orders when STP triggers
+     * &#x60;EXPIRE_TAKER&#x60;: expire taker order when STP triggers/ &#x60;EXPIRE_MAKER&#x60;:
+     * expire taker order when STP triggers/ &#x60;EXPIRE_BOTH&#x60;: expire both orders when STP
+     * triggers
      */
     @JsonAdapter(SelfTradePreventionModeEnum.Adapter.class)
     public enum SelfTradePreventionModeEnum {
@@ -1036,9 +1034,9 @@ public class BatchOrdersInner {
     }
 
     /**
-     * &#x60;EXPIRE_TAKER&#x60;:expire taker order when STP triggers/
-     * &#x60;EXPIRE_MAKER&#x60;:expire taker order when STP triggers/ &#x60;EXPIRE_BOTH&#x60;:expire
-     * both orders when STP triggers
+     * &#x60;EXPIRE_TAKER&#x60;: expire taker order when STP triggers/ &#x60;EXPIRE_MAKER&#x60;:
+     * expire taker order when STP triggers/ &#x60;EXPIRE_BOTH&#x60;: expire both orders when STP
+     * triggers
      *
      * @return selfTradePreventionMode
      */

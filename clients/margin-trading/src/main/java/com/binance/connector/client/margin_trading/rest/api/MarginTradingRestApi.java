@@ -53,6 +53,7 @@ import com.binance.connector.client.margin_trading.rest.model.MarginManualLiquid
 import com.binance.connector.client.margin_trading.rest.model.OrderType;
 import com.binance.connector.client.margin_trading.rest.model.QueryBorrowRepayRecordsInMarginAccountResponse;
 import com.binance.connector.client.margin_trading.rest.model.QueryCrossIsolatedMarginCapitalFlowResponse;
+import com.binance.connector.client.margin_trading.rest.model.QueryCrossIsolatedMarginCapitalFlowV2Response;
 import com.binance.connector.client.margin_trading.rest.model.QueryCrossMarginAccountDetailsResponse;
 import com.binance.connector.client.margin_trading.rest.model.QueryCrossMarginFeeDataResponse;
 import com.binance.connector.client.margin_trading.rest.model.QueryCurrentMarginOrderCountUsageResponse;
@@ -68,6 +69,7 @@ import com.binance.connector.client.margin_trading.rest.model.QueryMarginAccount
 import com.binance.connector.client.margin_trading.rest.model.QueryMarginAccountsOcoResponse;
 import com.binance.connector.client.margin_trading.rest.model.QueryMarginAccountsOpenOcoResponse;
 import com.binance.connector.client.margin_trading.rest.model.QueryMarginAccountsOpenOrdersResponse;
+import com.binance.connector.client.margin_trading.rest.model.QueryMarginAccountsOpenOtootocoOrderListsResponse;
 import com.binance.connector.client.margin_trading.rest.model.QueryMarginAccountsOrderResponse;
 import com.binance.connector.client.margin_trading.rest.model.QueryMarginAccountsTradeListResponse;
 import com.binance.connector.client.margin_trading.rest.model.QueryMarginAvailableInventoryResponse;
@@ -80,6 +82,7 @@ import com.binance.connector.client.margin_trading.rest.model.QuerySpecialKeyLis
 import com.binance.connector.client.margin_trading.rest.model.QuerySpecialKeyResponse;
 import com.binance.connector.client.margin_trading.rest.model.SmallLiabilityExchangeRequest;
 import com.binance.connector.client.margin_trading.rest.model.StartUserDataStreamResponse;
+import com.binance.connector.client.margin_trading.rest.model.StartUserDataStreamV2Response;
 
 public class MarginTradingRestApi {
 
@@ -108,8 +111,7 @@ public class MarginTradingRestApi {
      * 3000, 1 times/min per IP Security Type: USER_DATA Notes: - The margin level need higher than
      * the initial risk ratio of adjusted leverage, the initial risk ratio of 3x is 1.5 , the
      * initial risk ratio of 5x is 1.25; The detail conditions on how to switch between Cross Margin
-     * Classic and Cross Margin Pro can refer to [the
-     * FAQ](https://www.binance.com/en/support/faq/how-to-activate-the-cross-margin-pro-mode-on-binance-e27786da05e743a694b8c625b3bc475d).
+     * Classic and Cross Margin Pro can refer to the FAQ.
      *
      * @param adjustCrossMarginMaxLeverageRequest (required)
      * @return ApiResponse&lt;AdjustCrossMarginMaxLeverageResponse&gt;
@@ -232,11 +234,18 @@ public class MarginTradingRestApi {
     }
 
     /**
-     * Query Cross Isolated Margin Capital Flow (USER_DATA) Query Cross Isolated Margin Capital Flow
-     * Weight(IP): 100 Security Type: USER_DATA Notes: - Only supports querying the data of the last
-     * 90 days - The time between startTime and endTime cannot be longer than 7 days. - If fromId is
-     * set, the data with id &gt; fromId will be returned. Otherwise the latest data will be
-     * returned - To query isolated data, Symbol needs to be entered.
+     * Query Cross Isolated Margin Capital Flow (USER_DATA) Query Cross Isolated Margin Capital
+     * Flow. This endpoint will be deprecated at a later date (date TBD). Please migrate to
+     * &#x60;GET /sapi/v2/margin/capital-flow&#x60;. Weight(IP): 100 Security Type: USER_DATA Notes:
+     * - Only supports querying the data of the last 90 days - The time between startTime and
+     * endTime cannot be longer than 7 days. - If both startTime and endTime are omitted, the most
+     * recent 7 days are queried (endTime defaults to the current time, and startTime to the current
+     * time minus 7 days). - If startTime is provided without endTime, endTime defaults to startTime
+     * plus 7 days. - If endTime is provided without startTime, startTime defaults to endTime minus
+     * 7 days. - If fromId is set, the data with id &gt; fromId within the queried time range will
+     * be returned. Otherwise the latest data within that range will be returned. fromId does not
+     * extend the time range; to retrieve older records, move startTime and endTime backwards in
+     * windows of up to 7 days. - To query isolated data, Symbol needs to be entered.
      *
      * @param asset (optional)
      * @param symbol Mandatory for Isolated data (optional)
@@ -272,6 +281,59 @@ public class MarginTradingRestApi {
                     Long recvWindow)
                     throws ApiException {
         return accountApi.queryCrossIsolatedMarginCapitalFlow(
+                asset, symbol, type, startTime, endTime, fromId, limit, recvWindow);
+    }
+
+    /**
+     * Query Cross Isolated Margin Capital Flow V2 (USER_DATA) Query Cross Isolated Margin Capital
+     * Flow. The response is sorted by &#x60;id&#x60; in descending order. &#x60;v1&#x60; will be
+     * deprecated at a later date (date TBD); please migrate to &#x60;v2&#x60;. Weight(IP): 100
+     * Security Type: USER_DATA Notes: - Only supports querying the data of the last 90 days - The
+     * time between startTime and endTime cannot be longer than 7 days. - If both startTime and
+     * endTime are omitted, the most recent 7 days are queried (endTime defaults to the current
+     * time, and startTime to the current time minus 7 days). - If startTime is provided without
+     * endTime, endTime defaults to startTime plus 7 days. - If endTime is provided without
+     * startTime, startTime defaults to endTime minus 7 days. - If fromId is set, the data with id
+     * &lt; fromId within the queried time range will be returned, sorted by id in descending order.
+     * Otherwise the latest data within that range will be returned. fromId does not extend the time
+     * range; to retrieve older records, move startTime and endTime backwards in windows of up to 7
+     * days. - To query isolated data, Symbol needs to be entered. - The response is sorted by
+     * &#x60;id&#x60; in descending order.
+     *
+     * @param asset (optional)
+     * @param symbol Mandatory for Isolated data (optional)
+     * @param type (optional)
+     * @param startTime (optional)
+     * @param endTime (optional)
+     * @param fromId (optional)
+     * @param limit (optional)
+     * @param recvWindow (optional)
+     * @return ApiResponse&lt;QueryCrossIsolatedMarginCapitalFlowV2Response&gt;
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the
+     *     response body
+     * @http.response.details
+     *     <table border="1">
+     * <caption>Response Details</caption>
+     * <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+     * <tr><td> 200 </td><td> Cross Isolated Margin Capital Flow </td><td>  -  </td></tr>
+     * </table>
+     *
+     * @see <a
+     *     href="https://developers.binance.com/en/docs/catalog/core-trading-margin-trading/api/rest-api/account#query-cross-isolated-margin-capital-flow-v2">Query
+     *     Cross Isolated Margin Capital Flow V2 (USER_DATA) Documentation</a>
+     */
+    public ApiResponse<QueryCrossIsolatedMarginCapitalFlowV2Response>
+            queryCrossIsolatedMarginCapitalFlowV2(
+                    String asset,
+                    String symbol,
+                    OrderType type,
+                    Long startTime,
+                    Long endTime,
+                    Long fromId,
+                    Long limit,
+                    Long recvWindow)
+                    throws ApiException {
+        return accountApi.queryCrossIsolatedMarginCapitalFlowV2(
                 asset, symbol, type, startTime, endTime, fromId, limit, recvWindow);
     }
 
@@ -601,8 +663,7 @@ public class MarginTradingRestApi {
     /**
      * Query Max Borrow (USER_DATA) Query Max Borrow Weight(IP): 50 Security Type: USER_DATA Notes:
      * - If isolatedSymbol is not sent, crossed margin data will be sent. - &#x60;borrowLimit&#x60;
-     * is also available from
-     * [https://www.binance.com/en/margin-fee](https://www.binance.com/en/margin-fee)
+     * is also available from https://www.binance.com/en/margin-fee
      *
      * @param asset (required)
      * @param isolatedSymbol (optional)
@@ -915,7 +976,7 @@ public class MarginTradingRestApi {
      *     Margin Available Inventory (USER_DATA) Documentation</a>
      */
     public ApiResponse<QueryMarginAvailableInventoryResponse> queryMarginAvailableInventory(
-            OrderType type) throws ApiException {
+            String type) throws ApiException {
         return marketDataApi.queryMarginAvailableInventory(type);
     }
 
@@ -945,37 +1006,31 @@ public class MarginTradingRestApi {
 
     /**
      * Create Special Key(Low-Latency Trading) (TRADE) **Eligibility** - Binance Margin offers
-     * low-latency trading through a [special
-     * key](https://www.binance.com/en/support/faq/frequently-asked-questions-on-margin-special-api-key-3208663e900d4d2e9fec4140e1832f4e),
-     * available exclusively to users with VIP level 7 or higher. - If you are VIP level 6 or below,
-     * please contact your VIP manager for eligibility criterias. - All new Margin Special Key users
-     * are required to read, understand, and agree to the Margin Special Key Supplemental Product
-     * Terms at the master account level before creating a Margin Special Key. - Once signed at the
-     * master account level, the agreement applies to all sub-accounts. The master account and all
-     * sub-accounts (Cross Margin Classic and Portfolio Margin Pro) are authorized to create a
-     * Margin Special Key and are subject to the LiquidationLoan policy. For more information,
-     * please refer to
-     * [FAQ](https://www.binance.com/en/support/faq/detail/3208663e900d4d2e9fec4140e1832f4e).
-     * **Supported Products:** - Cross Margin - Isolated Margin - Portfolio Margin Pro **Unsupported
-     * Products:** - Portfolio Margin We support several types of API keys: * Ed25519 (recommended)
-     * * HMAC * RSA We recommend to **use Ed25519 API keys** as it should provide the best
-     * performance and security out of all supported key types. We accept PKCS#8 (BEGIN PUBLIC KEY).
-     * For how to generate an RSA key pair to send API requests on Binance. Please refer to the
-     * document below
-     * [FAQ](https://www.binance.com/en/support/faq/how-to-generate-an-rsa-key-pair-to-send-api-requests-on-binance-2b79728f331e43079b27440d9d15c5db)
-     * . **How to use the Margin Special Key** - Use the below &#x60;sapi&#x60; endpoint to create
-     * your margin special API Key. - For accessing the Cross Margin account, do not send the
+     * low-latency trading through a special key, available exclusively to users with VIP level 7 or
+     * higher. - If you are VIP level 6 or below, please contact your VIP manager for eligibility
+     * criterias. - All new Margin Special Key users are required to read, understand, and agree to
+     * the Margin Special Key Supplemental Product Terms at the master account level before creating
+     * a Margin Special Key. - Once signed at the master account level, the agreement applies to all
+     * sub-accounts. The master account and all sub-accounts (Cross Margin Classic and Portfolio
+     * Margin Pro) are authorized to create a Margin Special Key and are subject to the
+     * LiquidationLoan policy. For more information, please refer to FAQ. **Supported Products:** -
+     * Cross Margin - Isolated Margin - Portfolio Margin Pro **Unsupported Products:** - Portfolio
+     * Margin We support several types of API keys: * Ed25519 (recommended) * HMAC * RSA We
+     * recommend to **use Ed25519 API keys** as it should provide the best performance and security
+     * out of all supported key types. We accept PKCS#8 (BEGIN PUBLIC KEY). For how to generate an
+     * RSA key pair to send API requests on Binance. Please refer to the document below FAQ . **How
+     * to use the Margin Special Key** - Use the below &#x60;sapi&#x60; endpoint to create your
+     * margin special API Key. - For accessing the Cross Margin account, do not send the
      * &#x60;symbol&#x60; parameter. - For accessing the Isolated Margin account(s), pass the
      * relevant &#x60;symbol&#x60; parameter in the API Key creation request. - Use the generated
      * API Key (and Secret key, if applicable) to perform margin trading and listenKey generation
-     * via **Spot** REST API (&#x60;https://api.binance.com/api/v3/_*&#x60;) endpoints. Read [REST
-     * API](/products/spot/rest-api#signed-trade-and-user_data-endpoint-security) or [WebSocket
-     * API](/products/spot/web-socket-api#request-security) documentation to learn how to use
-     * different API keys You need to enable Permits “Enable Spot &amp; Margin Trading” option for
-     * the API Key which requests this endpoint. Weight(UID): 1 Security Type: TRADE Response Notes:
-     * - Error Code Description - **UNSUPPORTED_OPERATION** : Portfolio Margin is an unsupported
-     * product, please change the account type to a supported margin product. - **Forbidden**: Cross
-     * Margin Pro accounts require additional agreements, please contact your relationship manager.
+     * via **Spot** REST API (&#x60;https://api.binance.com/api/v3/_*&#x60;) endpoints. Read REST
+     * API or WebSocket API documentation to learn how to use different API keys You need to enable
+     * Permits “Enable Spot &amp; Margin Trading” option for the API Key which requests this
+     * endpoint. Weight(UID): 1 Security Type: TRADE Response Notes: - Error Code Description -
+     * **UNSUPPORTED_OPERATION** : Portfolio Margin is an unsupported product, please change the
+     * account type to a supported margin product. - **Forbidden**: Cross Margin Pro accounts
+     * require additional agreements, please contact your relationship manager.
      *
      * @param createSpecialKeyRequest (required)
      * @return ApiResponse&lt;CreateSpecialKeyResponse&gt;
@@ -1067,14 +1122,12 @@ public class MarginTradingRestApi {
      * mode account will be deleted. 2. All pre-execution margin checks (including Open-order-loss
      * calculation) will revert to standard mode. 3. A cooldown period (default: 24 hours) will be
      * enforced, during which the account will not be permitted to create new Margin Special API
-     * Keys. For more information, please refer to
-     * [FAQ](https://www.binance.com/en/support/faq/detail/3208663e900d4d2e9fec4140e1832f4e).
-     * **Preconditions:** The following conditions must be met; otherwise the request will be
-     * rejected: - Account type must be **Cross Margin Classic**. - Account must currently be in
-     * **Special Key Mode**. If not, the request silently succeeds. - Account must **not be in
-     * liquidation**. - Account must **have no liability**. You need to enable \&quot;Permits Enable
-     * Spot &amp; Margin Trading\&quot; option for the API Key which requests this endpoint.
-     * Weight(UID): 10 Security Type: TRADE
+     * Keys. For more information, please refer to FAQ. **Preconditions:** The following conditions
+     * must be met; otherwise the request will be rejected: - Account type must be **Cross Margin
+     * Classic**. - Account must currently be in **Special Key Mode**. If not, the request silently
+     * succeeds. - Account must **not be in liquidation**. - Account must **have no liability**. You
+     * need to enable \&quot;Permits Enable Spot &amp; Margin Trading\&quot; option for the API Key
+     * which requests this endpoint. Weight(UID): 10 Security Type: TRADE
      *
      * @param exitSpecialKeyModeRequest (optional)
      * @return ApiResponse&lt;Object&gt;
@@ -1219,7 +1272,7 @@ public class MarginTradingRestApi {
      * Security Type: TRADE
      *
      * @param symbol (required)
-     * @param isIsolated (optional, default to FALSE)
+     * @param isIsolated (optional)
      * @param recvWindow (optional)
      * @return ApiResponse&lt;MarginAccountCancelAllOpenOrdersOnASymbolResponse&gt;
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the
@@ -1247,7 +1300,7 @@ public class MarginTradingRestApi {
      * entire OCO
      *
      * @param symbol (required)
-     * @param isIsolated (optional, default to FALSE)
+     * @param isIsolated (optional)
      * @param orderListId (optional)
      * @param listClientOrderId (optional)
      * @param newClientOrderId (optional)
@@ -1283,7 +1336,7 @@ public class MarginTradingRestApi {
      * Security Type: TRADE Notes: - Either orderId or origClientOrderId must be sent.
      *
      * @param symbol (required)
-     * @param isIsolated (optional, default to FALSE)
+     * @param isIsolated (optional)
      * @param orderId (optional)
      * @param origClientOrderId (optional)
      * @param newClientOrderId (optional)
@@ -1423,16 +1476,14 @@ public class MarginTradingRestApi {
      * behavior of the working order is the same as the OTO. - OTOCO has 2 pending orders (pending
      * above and pending below), forming an OCO pair. The pending orders are only placed on the
      * order book when the working order gets **fully filled**. - The rules of the pending above and
-     * pending below follow the same rules as the [Order List
-     * OCO](https://developers.binance.com/en/docs/catalog/core-trading-margin-trading/api/rest-api/trade#margin-account-new-oco).
-     * - OTOCOs add **3 orders** against the unfilled order count,
-     * &#x60;EXCHANGE_MAX_NUM_ORDERS&#x60; filter, and &#x60;MAX_NUM_ORDERS&#x60; filter. Weight:
-     * 6(UID) or 1500(UID) when sideEffectType is MARGIN_BUY or AUTO_BORROW_REPAY Security Type:
-     * TRADE Notes: - autoRepayAtCancel is suggested to set as “FALSE” to keep liability unrepaid
-     * under high frequent new order/cancel order execution - Depending on the
-     * &#x60;pendingAboveType&#x60;/&#x60;pendingBelowType&#x60; or &#x60;workingType&#x60;, some
-     * optional parameters will become mandatory: | Type | Additional mandatory parameters |
-     * Additional information | | ------------------------------------ |
+     * pending below follow the same rules as the Order List OCO. - OTOCOs add **3 orders** against
+     * the unfilled order count, &#x60;EXCHANGE_MAX_NUM_ORDERS&#x60; filter, and
+     * &#x60;MAX_NUM_ORDERS&#x60; filter. Weight: 6(UID) or 1500(UID) when sideEffectType is
+     * MARGIN_BUY or AUTO_BORROW_REPAY Security Type: TRADE Notes: - autoRepayAtCancel is suggested
+     * to set as “FALSE” to keep liability unrepaid under high frequent new order/cancel order
+     * execution - Depending on the &#x60;pendingAboveType&#x60;/&#x60;pendingBelowType&#x60; or
+     * &#x60;workingType&#x60;, some optional parameters will become mandatory: | Type | Additional
+     * mandatory parameters | Additional information | | ------------------------------------ |
      * ------------------------------------------------------------ | ---------------------- | |
      * &#x60;workingType&#x60; &#x3D; &#x60;LIMIT&#x60; | &#x60;workingTimeInForce&#x60; | | |
      * &#x60;pendingAboveType&#x60;&#x3D; &#x60;LIMIT_MAKER&#x60; | &#x60;pendingAbovePrice&#x60; |
@@ -1499,7 +1550,7 @@ public class MarginTradingRestApi {
      * Query Current Margin Order Count Usage (TRADE) Displays the user&#39;s current margin order
      * count usage for all intervals. Weight(IP): 20 Security Type: TRADE
      *
-     * @param isIsolated (optional, default to FALSE)
+     * @param isIsolated (optional)
      * @param symbol (optional)
      * @param recvWindow (optional)
      * @return ApiResponse&lt;QueryCurrentMarginOrderCountUsageResponse&gt;
@@ -1588,7 +1639,7 @@ public class MarginTradingRestApi {
      * Query Margin Account&#39;s all OCO (USER_DATA) Retrieves all OCO for a specific margin
      * account based on provided optional parameters Weight(IP): 200 Security Type: USER_DATA
      *
-     * @param isIsolated (optional, default to FALSE)
+     * @param isIsolated (optional)
      * @param symbol (optional)
      * @param fromId (optional)
      * @param startTime (optional)
@@ -1630,7 +1681,7 @@ public class MarginTradingRestApi {
      * this time. - Less than 24 hours between startTime and endTime.
      *
      * @param symbol (required)
-     * @param isIsolated (optional, default to FALSE)
+     * @param isIsolated (optional)
      * @param orderId (optional)
      * @param startTime (optional)
      * @param endTime (optional)
@@ -1667,7 +1718,7 @@ public class MarginTradingRestApi {
      * Query Margin Account&#39;s OCO (USER_DATA) Retrieves a specific OCO based on provided
      * optional parameters Weight(IP): 10 Security Type: USER_DATA
      *
-     * @param isIsolated (optional, default to FALSE)
+     * @param isIsolated (optional)
      * @param symbol (optional)
      * @param orderListId (optional)
      * @param origClientOrderId (optional)
@@ -1701,7 +1752,7 @@ public class MarginTradingRestApi {
      * Query Margin Account&#39;s Open OCO (USER_DATA) Query Margin Account&#39;s Open OCO
      * Weight(IP): 10 Security Type: USER_DATA
      *
-     * @param isIsolated (optional, default to FALSE)
+     * @param isIsolated (optional)
      * @param symbol (optional)
      * @param recvWindow (optional)
      * @return ApiResponse&lt;QueryMarginAccountsOpenOcoResponse&gt;
@@ -1731,7 +1782,7 @@ public class MarginTradingRestApi {
      * exchange. - If isIsolated &#x3D;\&quot;TRUE\&quot;, symbol must be sent.
      *
      * @param symbol isolated margin pair (optional)
-     * @param isIsolated (optional, default to FALSE)
+     * @param isIsolated (optional)
      * @param recvWindow (optional)
      * @return ApiResponse&lt;QueryMarginAccountsOpenOrdersResponse&gt;
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the
@@ -1753,13 +1804,44 @@ public class MarginTradingRestApi {
     }
 
     /**
+     * Query Margin Account&#39;s Open OTO/OTOCO Order Lists (USER_DATA) Retrieves all open OTO /
+     * OTOCO order lists of the margin account. Notes: - The returned list contains order lists
+     * whose &#x60;listOrderStatus&#x60; is &#x60;EXECUTING&#x60;, i.e. at least one order of the
+     * list is still open (&#x60;NEW&#x60; / &#x60;PARTIALLY_FILLED&#x60;). - For OTO, the
+     * &#x60;orders&#x60; array contains 2 orders: the working order and the pending order. - For
+     * OTOCO, the &#x60;orders&#x60; array contains 3 orders: the working order and the two pending
+     * orders (pending above / pending below). Weight(UID): 10 Security Type: USER_DATA
+     *
+     * @param symbol (optional)
+     * @param recvWindow (optional)
+     * @return ApiResponse&lt;QueryMarginAccountsOpenOtootocoOrderListsResponse&gt;
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the
+     *     response body
+     * @http.response.details
+     *     <table border="1">
+     * <caption>Response Details</caption>
+     * <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+     * <tr><td> 200 </td><td> Margin Account&#39;s Open OTO/OTOCO Order Lists </td><td>  -  </td></tr>
+     * </table>
+     *
+     * @see <a
+     *     href="https://developers.binance.com/en/docs/catalog/core-trading-margin-trading/api/rest-api/trade#query-margin-accounts-open-otootoco-order-lists">Query
+     *     Margin Account&#39;s Open OTO/OTOCO Order Lists (USER_DATA) Documentation</a>
+     */
+    public ApiResponse<QueryMarginAccountsOpenOtootocoOrderListsResponse>
+            queryMarginAccountsOpenOtootocoOrderLists(String symbol, Long recvWindow)
+                    throws ApiException {
+        return tradeApi.queryMarginAccountsOpenOtootocoOrderLists(symbol, recvWindow);
+    }
+
+    /**
      * Query Margin Account&#39;s Order (USER_DATA) Query Margin Account&#39;s Order Weight(IP): 10
      * Security Type: USER_DATA Notes: - Either orderId or origClientOrderId must be sent. - For
      * some historical orders cummulativeQuoteQty will be &lt; 0, meaning the data is not available
      * at this time.
      *
      * @param symbol (required)
-     * @param isIsolated (optional, default to FALSE)
+     * @param isIsolated (optional)
      * @param orderId (optional)
      * @param origClientOrderId (optional)
      * @param recvWindow (optional)
@@ -1795,7 +1877,7 @@ public class MarginTradingRestApi {
      * hours between startTime and endTime.
      *
      * @param symbol (required)
-     * @param isIsolated (optional, default to FALSE)
+     * @param isIsolated (optional)
      * @param orderId (optional)
      * @param startTime (optional)
      * @param endTime (optional)
@@ -1845,7 +1927,7 @@ public class MarginTradingRestApi {
      * @param preventedMatchId (optional)
      * @param orderId (optional)
      * @param fromPreventedMatchId (optional)
-     * @param isIsolated (optional, default to FALSE)
+     * @param isIsolated (optional)
      * @param recvWindow (optional)
      * @return ApiResponse&lt;QueryPreventedMatchesResponse&gt;
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the
@@ -1978,7 +2060,7 @@ public class MarginTradingRestApi {
      */
     public ApiResponse<GetCrossMarginTransferHistoryResponse> getCrossMarginTransferHistory(
             String asset,
-            OrderType type,
+            String type,
             Long startTime,
             Long endTime,
             Long current,
@@ -2040,6 +2122,32 @@ public class MarginTradingRestApi {
     }
 
     /**
+     * Close User Data Stream V2 (USER_STREAM) Close out a user data stream. **Note:** After this
+     * request, you will receive another WebSocket message: &#x60;&#x60;&#x60;json {
+     * \&quot;e\&quot;: \&quot;eventStreamTerminated\&quot;, \&quot;E\&quot;: 1793646860552 }
+     * &#x60;&#x60;&#x60; - &#x60;e&#x60; (string): event type. Example:
+     * &#x60;eventStreamTerminated&#x60; - &#x60;E&#x60; (integer): current timestamp. Example:
+     * &#x60;1793646860552&#x60; Weight(IP): 1 Security Type: USER_STREAM
+     *
+     * @return ApiResponse&lt;Void&gt;
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the
+     *     response body
+     * @http.response.details
+     *     <table border="1">
+     * <caption>Response Details</caption>
+     * <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+     * <tr><td> 200 </td><td> OK </td><td>  -  </td></tr>
+     * </table>
+     *
+     * @see <a
+     *     href="https://developers.binance.com/en/docs/catalog/core-trading-margin-trading/api/rest-api/user-data-stream#close-user-data-stream-v2">Close
+     *     User Data Stream V2 (USER_STREAM) Documentation</a>
+     */
+    public void closeUserDataStreamV2() throws ApiException {
+        userDataStreamApi.closeUserDataStreamV2();
+    }
+
+    /**
      * Keepalive User Data Stream (USER_STREAM) Keepalive a user data stream to prevent a time out.
      * Weight(UID): 1 Security Type: USER_STREAM
      *
@@ -2064,6 +2172,29 @@ public class MarginTradingRestApi {
     }
 
     /**
+     * Keepalive User Data Stream V2 (USER_STREAM) Keep alive a user data stream to prevent a
+     * timeout. Each successful request extends the listen key validity for 1 hour. Weight(IP): 1
+     * Security Type: USER_STREAM
+     *
+     * @return ApiResponse&lt;Void&gt;
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the
+     *     response body
+     * @http.response.details
+     *     <table border="1">
+     * <caption>Response Details</caption>
+     * <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+     * <tr><td> 200 </td><td> OK </td><td>  -  </td></tr>
+     * </table>
+     *
+     * @see <a
+     *     href="https://developers.binance.com/en/docs/catalog/core-trading-margin-trading/api/rest-api/user-data-stream#keepalive-user-data-stream-v2">Keepalive
+     *     User Data Stream V2 (USER_STREAM) Documentation</a>
+     */
+    public void keepaliveUserDataStreamV2() throws ApiException {
+        userDataStreamApi.keepaliveUserDataStreamV2();
+    }
+
+    /**
      * Start User Data Stream (USER_STREAM) Start a new user data stream. Weight(UID): 1 Security
      * Type: USER_STREAM
      *
@@ -2083,5 +2214,27 @@ public class MarginTradingRestApi {
      */
     public ApiResponse<StartUserDataStreamResponse> startUserDataStream() throws ApiException {
         return userDataStreamApi.startUserDataStream();
+    }
+
+    /**
+     * Start User Data Stream V2 (USER_STREAM) Start a new user data stream. Weight(IP): 1 Security
+     * Type: USER_STREAM
+     *
+     * @return ApiResponse&lt;StartUserDataStreamV2Response&gt;
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the
+     *     response body
+     * @http.response.details
+     *     <table border="1">
+     * <caption>Response Details</caption>
+     * <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+     * <tr><td> 200 </td><td> Start User Data Stream </td><td>  -  </td></tr>
+     * </table>
+     *
+     * @see <a
+     *     href="https://developers.binance.com/en/docs/catalog/core-trading-margin-trading/api/rest-api/user-data-stream#start-user-data-stream-v2">Start
+     *     User Data Stream V2 (USER_STREAM) Documentation</a>
+     */
+    public ApiResponse<StartUserDataStreamV2Response> startUserDataStreamV2() throws ApiException {
+        return userDataStreamApi.startUserDataStreamV2();
     }
 }

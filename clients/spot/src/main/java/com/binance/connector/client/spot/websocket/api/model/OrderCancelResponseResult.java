@@ -39,9 +39,7 @@ import java.util.stream.Collectors;
 import org.hibernate.validator.constraints.*;
 
 /** OrderCancelResponseResult */
-@jakarta.annotation.Generated(
-        value = "org.openapitools.codegen.languages.JavaClientCodegen",
-        comments = "Generator version: 7.22.0")
+@jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen")
 public class OrderCancelResponseResult extends BaseDTO {
     public static final String SERIALIZED_NAME_SYMBOL = "symbol";
 
@@ -300,7 +298,7 @@ public class OrderCancelResponseResult extends BaseDTO {
     }
 
     /**
-     * Get origClientOrderId
+     * clientOrderId that was canceled
      *
      * @return origClientOrderId
      */
@@ -338,7 +336,7 @@ public class OrderCancelResponseResult extends BaseDTO {
     }
 
     /**
-     * Get orderListId
+     * set only for legs of an order list
      *
      * @return orderListId
      */
@@ -358,7 +356,7 @@ public class OrderCancelResponseResult extends BaseDTO {
     }
 
     /**
-     * Get clientOrderId
+     * newClientOrderId from request
      *
      * @return clientOrderId
      */
@@ -569,7 +567,7 @@ public class OrderCancelResponseResult extends BaseDTO {
     }
 
     /**
-     * Appears for STOP_LOSS, TAKE_PROFIT, STOP_LOSS_LIMIT, and TAKE_PROFIT_LIMIT orders.
+     * present only if stopPrice set for the order
      *
      * @return stopPrice
      */
@@ -589,7 +587,7 @@ public class OrderCancelResponseResult extends BaseDTO {
     }
 
     /**
-     * Delta price change required before order activation.
+     * present only if trailingDelta set for the order
      *
      * @return trailingDelta
      */
@@ -608,7 +606,7 @@ public class OrderCancelResponseResult extends BaseDTO {
     }
 
     /**
-     * Appears only if the parameter icebergQty was sent in the request.
+     * present only if icebergQty set for the order
      *
      * @return icebergQty
      */
@@ -627,7 +625,7 @@ public class OrderCancelResponseResult extends BaseDTO {
     }
 
     /**
-     * Appears only if the strategyId parameter was provided upon order placement.
+     * present only if strategyId set for the order
      *
      * @return strategyId
      */
@@ -646,7 +644,7 @@ public class OrderCancelResponseResult extends BaseDTO {
     }
 
     /**
-     * Appears only if the strategyType parameter was provided upon order placement.
+     * present only if strategyType set for the order
      *
      * @return strategyType
      */
@@ -1028,7 +1026,7 @@ public class OrderCancelResponseResult extends BaseDTO {
     }
 
     /**
-     * Get orderReports
+     * order list order&#39;s status format is the same as for individual orders.
      *
      * @return orderReports
      */

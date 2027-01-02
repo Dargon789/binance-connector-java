@@ -34,9 +34,7 @@ import java.util.Objects;
 import org.hibernate.validator.constraints.*;
 
 /** OrdersInner */
-@jakarta.annotation.Generated(
-        value = "org.openapitools.codegen.languages.JavaClientCodegen",
-        comments = "Generator version: 7.22.0")
+@jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen")
 public class OrdersInner {
     public static final String SERIALIZED_NAME_SYMBOL = "symbol";
 
@@ -311,8 +309,8 @@ public class OrdersInner {
     private Boolean isMmp;
 
     /**
-     * EXPIRE_TAKER:expire taker order when STP triggers/ EXPIRE_MAKER:expire maker order when STP
-     * triggers/ EXPIRE_BOTH:expire both orders when STP triggers; Default EXPIRE_MAKER
+     * EXPIRE_TAKER: expire taker order when STP triggers/ EXPIRE_MAKER: expire maker order when STP
+     * triggers/ EXPIRE_BOTH: expire both orders when STP triggers; Default EXPIRE_MAKER
      */
     @JsonAdapter(SelfTradePreventionModeEnum.Adapter.class)
     public enum SelfTradePreventionModeEnum {
@@ -601,8 +599,8 @@ public class OrdersInner {
     }
 
     /**
-     * EXPIRE_TAKER:expire taker order when STP triggers/ EXPIRE_MAKER:expire maker order when STP
-     * triggers/ EXPIRE_BOTH:expire both orders when STP triggers; Default EXPIRE_MAKER
+     * EXPIRE_TAKER: expire taker order when STP triggers/ EXPIRE_MAKER: expire maker order when STP
+     * triggers/ EXPIRE_BOTH: expire both orders when STP triggers; Default EXPIRE_MAKER
      *
      * @return selfTradePreventionMode
      */

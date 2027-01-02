@@ -33,15 +33,13 @@ import java.util.Objects;
 import org.hibernate.validator.constraints.*;
 
 /** SorOrderTestRequest */
-@jakarta.annotation.Generated(
-        value = "org.openapitools.codegen.languages.JavaClientCodegen",
-        comments = "Generator version: 7.22.0")
+@jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen")
 public class SorOrderTestRequest {
     public static final String SERIALIZED_NAME_COMPUTE_COMMISSION_RATES = "computeCommissionRates";
 
     @SerializedName(SERIALIZED_NAME_COMPUTE_COMMISSION_RATES)
     @jakarta.annotation.Nullable
-    private Boolean computeCommissionRates = false;
+    private Boolean computeCommissionRates;
 
     public static final String SERIALIZED_NAME_SYMBOL = "symbol";
 

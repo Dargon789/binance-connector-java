@@ -33,9 +33,7 @@ import java.util.Objects;
 import org.hibernate.validator.constraints.*;
 
 /** OrderTestRequest */
-@jakarta.annotation.Generated(
-        value = "org.openapitools.codegen.languages.JavaClientCodegen",
-        comments = "Generator version: 7.22.0")
+@jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen")
 public class OrderTestRequest {
     public static final String SERIALIZED_NAME_COMPUTE_COMMISSION_RATES = "computeCommissionRates";
 
@@ -152,6 +150,12 @@ public class OrderTestRequest {
     @jakarta.annotation.Nullable
     private PegOffsetType pegOffsetType;
 
+    public static final String SERIALIZED_NAME_QUOTE_NOTIONAL_LIMIT = "quoteNotionalLimit";
+
+    @SerializedName(SERIALIZED_NAME_QUOTE_NOTIONAL_LIMIT)
+    @jakarta.annotation.Nullable
+    private Double quoteNotionalLimit;
+
     public static final String SERIALIZED_NAME_RECV_WINDOW = "recvWindow";
 
     @SerializedName(SERIALIZED_NAME_RECV_WINDOW)
@@ -167,8 +171,7 @@ public class OrderTestRequest {
     }
 
     /**
-     * Default: &#x60;false&#x60; &lt;br&gt; See [Commissions
-     * FAQ](/products/spot/faqs/commission_faq#test-order-diferences) to learn more.
+     * Default: &#x60;false&#x60; &lt;br&gt; See Commissions FAQ to learn more.
      *
      * @return computeCommissionRates
      */
@@ -410,7 +413,7 @@ public class OrderTestRequest {
     }
 
     /**
-     * See [Trailing Stop order FAQ](/products/spot/faqs/trailing-stop-faq)
+     * See Trailing Stop order FAQ
      *
      * @return trailingDelta
      */
@@ -514,7 +517,7 @@ public class OrderTestRequest {
     }
 
     /**
-     * Price level for pegging (max: 100). See [Pegged Orders](/products/spot/faqs/pegged_orders)
+     * Price level for pegging (max: 100). See Pegged Orders
      *
      * @return pegOffsetValue
      */
@@ -546,6 +549,28 @@ public class OrderTestRequest {
 
     public void setPegOffsetType(@jakarta.annotation.Nullable PegOffsetType pegOffsetType) {
         this.pegOffsetType = pegOffsetType;
+    }
+
+    public OrderTestRequest quoteNotionalLimit(
+            @jakarta.annotation.Nullable Double quoteNotionalLimit) {
+        this.quoteNotionalLimit = quoteNotionalLimit;
+        return this;
+    }
+
+    /**
+     * For orders on the BUY side only. Maximum quote-asset notional the order may consume. See
+     * Quote Notional Limit.
+     *
+     * @return quoteNotionalLimit
+     */
+    @jakarta.annotation.Nullable
+    @Valid
+    public Double getQuoteNotionalLimit() {
+        return quoteNotionalLimit;
+    }
+
+    public void setQuoteNotionalLimit(@jakarta.annotation.Nullable Double quoteNotionalLimit) {
+        this.quoteNotionalLimit = quoteNotionalLimit;
     }
 
     public OrderTestRequest recvWindow(@jakarta.annotation.Nullable Double recvWindow) {
@@ -598,6 +623,7 @@ public class OrderTestRequest {
                 && Objects.equals(this.pegPriceType, orderTestRequest.pegPriceType)
                 && Objects.equals(this.pegOffsetValue, orderTestRequest.pegOffsetValue)
                 && Objects.equals(this.pegOffsetType, orderTestRequest.pegOffsetType)
+                && Objects.equals(this.quoteNotionalLimit, orderTestRequest.quoteNotionalLimit)
                 && Objects.equals(this.recvWindow, orderTestRequest.recvWindow);
     }
 
@@ -623,6 +649,7 @@ public class OrderTestRequest {
                 pegPriceType,
                 pegOffsetValue,
                 pegOffsetType,
+                quoteNotionalLimit,
                 recvWindow);
     }
 
@@ -653,6 +680,9 @@ public class OrderTestRequest {
         sb.append("		pegPriceType: ").append(toIndentedString(pegPriceType)).append("\n");
         sb.append("		pegOffsetValue: ").append(toIndentedString(pegOffsetValue)).append("\n");
         sb.append("		pegOffsetType: ").append(toIndentedString(pegOffsetType)).append("\n");
+        sb.append("		quoteNotionalLimit: ")
+                .append(toIndentedString(quoteNotionalLimit))
+                .append("\n");
         sb.append("		recvWindow: ").append(toIndentedString(recvWindow)).append("\n");
         sb.append("}");
         return sb.toString();
@@ -741,6 +771,12 @@ public class OrderTestRequest {
         String pegOffsetTypeValueAsString = "";
         pegOffsetTypeValueAsString = pegOffsetTypeValue.toString();
         sb.append("pegOffsetType=").append(urlEncode(pegOffsetTypeValueAsString)).append("");
+        Object quoteNotionalLimitValue = getQuoteNotionalLimit();
+        String quoteNotionalLimitValueAsString = "";
+        quoteNotionalLimitValueAsString = quoteNotionalLimitValue.toString();
+        sb.append("quoteNotionalLimit=")
+                .append(urlEncode(quoteNotionalLimitValueAsString))
+                .append("");
         Object recvWindowValue = getRecvWindow();
         String recvWindowValueAsString = "";
         recvWindowValueAsString = recvWindowValue.toString();
@@ -792,6 +828,7 @@ public class OrderTestRequest {
         openapiFields.add("pegPriceType");
         openapiFields.add("pegOffsetValue");
         openapiFields.add("pegOffsetType");
+        openapiFields.add("quoteNotionalLimit");
         openapiFields.add("recvWindow");
 
         // a set of required properties/fields (JSON key names)

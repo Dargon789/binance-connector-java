@@ -26,6 +26,7 @@ import com.google.gson.stream.JsonWriter;
 import jakarta.validation.constraints.*;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Objects;
@@ -33,11 +34,10 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 import org.hibernate.validator.constraints.*;
+import org.openapitools.jackson.nullable.JsonNullable;
 
 /** ReferencePriceResponseResult */
-@jakarta.annotation.Generated(
-        value = "org.openapitools.codegen.languages.JavaClientCodegen",
-        comments = "Generator version: 7.22.0")
+@jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen")
 public class ReferencePriceResponseResult extends BaseDTO {
     public static final String SERIALIZED_NAME_SYMBOL = "symbol";
 
@@ -184,9 +184,25 @@ public class ReferencePriceResponseResult extends BaseDTO {
                 && Objects.equals(this.msg, referencePriceResponseResult.msg);
     }
 
+    private static <T> boolean equalsNullable(JsonNullable<T> a, JsonNullable<T> b) {
+        return a == b
+                || (a != null
+                        && b != null
+                        && a.isPresent()
+                        && b.isPresent()
+                        && Objects.deepEquals(a.get(), b.get()));
+    }
+
     @Override
     public int hashCode() {
         return Objects.hash(symbol, referencePrice, timestamp, code, msg);
+    }
+
+    private static <T> int hashCodeNullable(JsonNullable<T> a) {
+        if (a == null) {
+            return 1;
+        }
+        return a.isPresent() ? Arrays.deepHashCode(new Object[] {a.get()}) : 31;
     }
 
     @Override
@@ -344,6 +360,14 @@ public class ReferencePriceResponseResult extends BaseDTO {
                             "Expected the field `referencePrice` to be a primitive type in the JSON"
                                     + " string but got `%s`",
                             jsonObj.get("referencePrice").toString()));
+        }
+        if ((jsonObj.get("timestamp") != null && !jsonObj.get("timestamp").isJsonNull())
+                && !jsonObj.get("timestamp").isJsonPrimitive()) {
+            throw new IllegalArgumentException(
+                    String.format(
+                            "Expected the field `timestamp` to be a primitive type in the JSON"
+                                    + " string but got `%s`",
+                            jsonObj.get("timestamp").toString()));
         }
         if ((jsonObj.get("msg") != null && !jsonObj.get("msg").isJsonNull())
                 && !jsonObj.get("msg").isJsonPrimitive()) {
